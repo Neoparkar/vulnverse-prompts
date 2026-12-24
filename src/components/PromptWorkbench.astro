@@ -224,6 +224,15 @@ const nextStep = RUNBOOK_CHAINS[slug];
           <button type="button" class="aud-btn" data-audience="exec">Executive</button>
         </div>
 
+        <div class="audience-bar dialect-bar" role="group" aria-label="Target scanner or SIEM query dialect">
+          <span class="aud-label">Dialect:</span>
+          <button type="button" class="dialect-btn active" data-dialect="default">Default</button>
+          <button type="button" class="dialect-btn" data-dialect="qualys">Qualys QQL</button>
+          <button type="button" class="dialect-btn" data-dialect="rapid7">Rapid7 InsightVM</button>
+          <button type="button" class="dialect-btn" data-dialect="tenable">Tenable</button>
+          <button type="button" class="dialect-btn" data-dialect="kql">KQL / SPL</button>
+        </div>
+
         <div class="preview-header">
           <span class="preview-meta">
             <span id="char-count" class="char-count"></span>
@@ -341,6 +350,15 @@ const nextStep = RUNBOOK_CHAINS[slug];
   const redactionMap = new Map<string, string>();
   let counters: Record<RedactKind, number> = { IP: 0, CIDR: 0, MAC: 0, HOST: 0, ID: 0, EMAIL: 0, SECRET: 0, PHONE: 0, ORG: 0 };
   let activeAudience = 'default';
+  let activeDialect = 'default';
+
+  const DIALECT_ADDONS: Record<string, string> = {
+    default: '',
+    qualys: '\n\nQuery Format: Output detection and asset-scoping queries in valid Qualys VMDR QQL syntax (e.g., vulnerabilities.vulnerability.cveIds:, tags.name:).',
+    rapid7: '\n\nQuery Format: Output scoping and reporting queries using Rapid7 InsightVM Query Builder filters or SQL Reporting Data Model syntax.',
+    tenable: '\n\nQuery Format: Output detection filters for Tenable.io / Tenable.sc (plugin ID, CVE, repository, and severity filter format).',
+    kql: '\n\nQuery Format: Output hunting/verification queries in both Microsoft Defender KQL and Splunk SPL, clearly labeled.',
+  };
 
   function maskValue(kind: RedactKind, match: string): string {
     for (const [placeholder, original] of redactionMap.entries()) {
@@ -476,6 +494,8 @@ const nextStep = RUNBOOK_CHAINS[slug];
     if (wrapper) result += wrapper;
     const audAddon = AUDIENCE_ADDONS[activeAudience];
     if (audAddon) result += audAddon;
+    const dialAddon = DIALECT_ADDONS[activeDialect];
+    if (dialAddon) result += dialAddon;
     return result;
   }
 
@@ -535,6 +555,15 @@ const nextStep = RUNBOOK_CHAINS[slug];
       root.querySelectorAll('.aud-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       activeAudience = (btn as HTMLButtonElement).dataset.audience ?? 'default';
+      refresh();
+    });
+  });
+
+  root.querySelectorAll('.dialect-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      root.querySelectorAll('.dialect-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeDialect = (btn as HTMLButtonElement).dataset.dialect ?? 'default';
       refresh();
     });
   });
@@ -1492,4 +1521,23 @@ const nextStep = RUNBOOK_CHAINS[slug];
   .model-row { display: flex; gap: 0.35rem; align-items: stretch; }
   .model-refresh-btn { padding: 0 0.65rem; font-size: 0.95rem; line-height: 1; white-space: nowrap; }
   .models-status { font-size: 0.68rem; font-weight: 500; color: #94a3b8; }
+</style>
+<style is:global data-dialect-style>
+  .dialect-bar { margin-top: -0.25rem; }
+  .dialect-btn {
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted, #94a3b8);
+    cursor: pointer;
+  }
+  .dialect-btn:hover { color: #f8fafc; }
+  .dialect-btn.active {
+    color: #c4b5fd;
+    background: rgba(139, 92, 246, 0.18);
+    border-color: rgba(139, 92, 246, 0.42);
+  }
 </style>
