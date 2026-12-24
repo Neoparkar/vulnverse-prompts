@@ -1,0 +1,386 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import caseStudies from '../data/case-studies.json';
+
+const filterGroups = ['All', 'Edge / VPN', 'Supply Chain', 'Web / App', 'OS / Core'];
+---
+
+<BaseLayout title="Zero-Day Case Studies | VulnVerse Prompts">
+  <section class="cs-hero">
+    <a href="/" class="cs-back">← Back to Prompt Library</a>
+    <span class="cs-eyebrow">Real-World Incident Playbooks</span>
+    <h1>How Famous Zero-Days &amp; Critical Vulnerabilities Were Handled</h1>
+    <p class="cs-sub">
+      Short, practical breakdowns of major vulnerabilities—what broke, how defenders actually contained them,
+      and the Vulnerability Management lesson to carry into your next war room.
+    </p>
+
+    <div class="cs-controls">
+      <input
+        id="cs-search"
+        type="search"
+        class="cs-search"
+        placeholder="Search CVE, product, artifact (e.g. Log4j, human2.aspx, SMBv1)..."
+        autocomplete="off"
+      />
+      <div class="cs-chips" role="group" aria-label="Filter case studies by category">
+        {filterGroups.map((g, i) => (
+          <button
+            type="button"
+            class={'cs-chip' + (i === 0 ? ' active' : '')}
+            data-filter={g}
+          >
+            {g}
+          </button>
+        ))}
+      </div>
+      <button type="button" id="btn-tabletop" class="cs-tabletop-btn" aria-pressed="false">Tabletop Mode: Off</button>
+      <span id="cs-count" class="cs-count">{caseStudies.length} of {caseStudies.length} shown</span>
+    </div>
+  </section>
+
+  <section class="cs-grid" id="cs-grid">
+    {caseStudies.map((cs) => {
+      const ctx = cs.cve + ' (' + cs.title + ') - ' + cs.severity + ' | ' + cs.timeline;
+      const hash =
+        '#v_CVE_ID=' + encodeURIComponent(cs.cve) +
+        '&v_ZERO_DAY_CVE=' + encodeURIComponent(ctx) +
+        '&v_PRODUCT_VERSION=' + encodeURIComponent(cs.title);
+      const nvdUrl = 'https://nvd.nist.gov/vuln/detail/' + cs.cve;
+      const searchText = [cs.cve, cs.title, cs.category, cs.filterGroup, cs.year, cs.artifact, cs.whatHappened, cs.vmLesson].join(' ').toLowerCase();
+      const statusClass = cs.status === 'KEV' ? 'kev' : (cs.status === 'Near-Miss' ? 'nearmiss' : 'hist');
+
+      return (
+        <article
+          class="cs-card"
+          id={cs.id}
+          data-group={cs.filterGroup}
+          data-search={searchText}
+        >
+          <div class="cs-card-head">
+            <div class="cs-head-top">
+              <span class="cs-cve">{cs.cve}</span>
+              <span class={'cs-status ' + statusClass}>{cs.status}</span>
+              <span class="cs-year">{cs.year}</span>
+            </div>
+            <div class="cs-head-meta">
+              <span class="cs-cat">{cs.category}</span>
+              <span class="cs-sev">{cs.severity}</span>
+            </div>
+          </div>
+
+          <h2>{cs.title}</h2>
+
+          <div class="cs-intel-strip">
+            <div><span class="cs-intel-k">Timeline:</span> {cs.timeline}</div>
+            <div><span class="cs-intel-k">Artifact:</span> <code>{cs.artifact}</code></div>
+          </div>
+
+          <p class="cs-what"><strong>What happened:</strong> {cs.whatHappened}</p>
+
+          <button type="button" class="cs-reveal-btn">Reveal Solution (Response &amp; Lesson)</button>
+          <div class="cs-solution">
+          <div class="cs-handled">
+            <h3>How Defenders Handled It</h3>
+            <ul>
+              {cs.howHandled.map((step) => (
+                <li>{step}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="cs-lesson">
+            <span class="cs-lesson-label">Key VM Lesson</span>
+            <p>{cs.vmLesson}</p>
+          </div>
+
+                    </div>
+          <div class="cs-actions">
+            <a href={nvdUrl} target="_blank" rel="noopener" class="cs-link-nvd">NVD ↗</a>
+            <a href={cs.playbookHref + hash} class="cs-btn">{cs.playbookLabel} →</a>
+          </div>
+        </article>
+      );
+    })}
+  </section>
+
+  <p id="cs-empty" class="cs-empty" hidden>No case studies match that search or filter.</p>
+</BaseLayout>
+
+<script>
+  const searchInput = document.getElementById('cs-search') as HTMLInputElement | null;
+  const chips = Array.from(document.querySelectorAll('.cs-chip')) as HTMLButtonElement[];
+  const cards = Array.from(document.querySelectorAll('.cs-card')) as HTMLElement[];
+  const countEl = document.getElementById('cs-count');
+  const emptyEl = document.getElementById('cs-empty');
+
+  let activeGroup = 'All';
+
+  function applyFilters() {
+    const q = (searchInput?.value ?? '').trim().toLowerCase();
+    let visible = 0;
+
+    for (const card of cards) {
+      const groupOk = activeGroup === 'All' || card.dataset.group === activeGroup;
+      const textOk = !q || (card.dataset.search ?? '').includes(q);
+      const show = groupOk && textOk;
+      card.hidden = !show;
+      if (show) visible += 1;
+    }
+
+    if (countEl) countEl.textContent = visible + ' of ' + cards.length + ' shown';
+    if (emptyEl) emptyEl.hidden = visible > 0;
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      chips.forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeGroup = chip.dataset.filter ?? 'All';
+      applyFilters();
+    });
+  });
+
+  searchInput?.addEventListener('input', applyFilters);
+  const gridEl = document.getElementById('cs-grid');
+  const tabletopBtn = document.getElementById('btn-tabletop') as HTMLButtonElement | null;
+  let tabletopOn = false;
+
+  tabletopBtn?.addEventListener('click', () => {
+    tabletopOn = !tabletopOn;
+    tabletopBtn.setAttribute('aria-pressed', String(tabletopOn));
+    tabletopBtn.classList.toggle('active', tabletopOn);
+    tabletopBtn.textContent = tabletopOn ? 'Tabletop Mode: On' : 'Tabletop Mode: Off';
+    gridEl?.classList.toggle('tabletop-mode', tabletopOn);
+    cards.forEach((c) => c.classList.remove('is-revealed'));
+    document.querySelectorAll('.cs-reveal-btn').forEach((b) => {
+      b.textContent = 'Reveal Solution (Response & Lesson)';
+    });
+  });
+
+  document.querySelectorAll('.cs-reveal-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.cs-card');
+      if (!card) return;
+      const revealed = card.classList.toggle('is-revealed');
+      btn.textContent = revealed ? 'Hide Solution' : 'Reveal Solution (Response & Lesson)';
+    });
+  });
+</script>
+
+<style is:global>
+  .cs-hero { margin: 1.5rem 0 1.75rem; }
+  .cs-back {
+    display: block;
+    width: fit-content;
+    margin-bottom: 0.9rem;
+    font-size: 0.84rem;
+    color: #7dd3fc;
+    text-decoration: none;
+  }
+  .cs-back:hover { text-decoration: underline; }
+  .cs-eyebrow {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #fde68a;
+    background: rgba(251, 191, 36, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    margin-bottom: 0.7rem;
+  }
+  .cs-hero h1 { font-size: clamp(1.7rem, 3vw, 2.3rem); line-height: 1.2; margin: 0 0 0.75rem; color: #f8fafc; max-width: 780px; }
+  .cs-sub { font-size: 0.98rem; color: #94a3b8; line-height: 1.6; margin: 0 0 1.25rem; max-width: 780px; }
+
+  .cs-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: rgba(15, 23, 42, 0.72);
+  }
+  .cs-search {
+    flex: 1;
+    min-width: 240px;
+    padding: 0.52rem 0.78rem;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(2, 6, 23, 0.78);
+    color: #f8fafc;
+    font-size: 0.84rem;
+    outline: none;
+  }
+  .cs-search:focus { border-color: #38bdf8; }
+  .cs-chips { display: flex; flex-wrap: wrap; gap: 0.38rem; }
+  .cs-chip {
+    padding: 0.38rem 0.72rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(2, 6, 23, 0.55);
+    color: #cbd5e1;
+    cursor: pointer;
+  }
+  .cs-chip:hover { border-color: rgba(56, 189, 248, 0.45); color: #f8fafc; }
+  .cs-chip.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.5);
+    color: #7dd3fc;
+  }
+  .cs-count { font-size: 0.76rem; color: #94a3b8; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+
+    .cs-grid {
+    columns: 3 340px;
+    column-gap: 1.25rem;
+    margin-bottom: 3rem;
+  }
+  .cs-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1.3rem;
+    border-radius: 14px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(8px);
+    break-inside: avoid;
+    margin-bottom: 1.25rem;
+  }
+  .cs-card[hidden] { display: none; }
+
+  .cs-card-head { display: grid; gap: 0.45rem; }
+  .cs-head-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+  .cs-head-meta { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.74rem; }
+  .cs-cve {
+    padding: 0.16rem 0.55rem;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .cs-status {
+    padding: 0.15rem 0.48rem;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .cs-status.kev { color: #fecdd3; background: rgba(244, 63, 94, 0.22); border: 1px solid rgba(244, 63, 94, 0.4); }
+  .cs-status.nearmiss { color: #fde68a; background: rgba(251, 191, 36, 0.18); border: 1px solid rgba(251, 191, 36, 0.35); }
+  .cs-status.hist { color: #cbd5e1; background: rgba(148, 163, 184, 0.16); border: 1px solid rgba(148, 163, 184, 0.28); }
+  .cs-year { margin-left: auto; font-size: 0.72rem; color: #94a3b8; font-family: 'JetBrains Mono', monospace; }
+  .cs-cat { color: #94a3b8; }
+  .cs-sev { font-weight: 700; color: #fda4af; }
+
+  .cs-card h2 { margin: 0; font-size: 1.2rem; line-height: 1.3; color: #f8fafc; }
+
+  .cs-intel-strip {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.52rem 0.7rem;
+    border-radius: 8px;
+    background: rgba(2, 6, 23, 0.68);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    font-size: 0.76rem;
+    color: #cbd5e1;
+  }
+  .cs-intel-k { font-weight: 700; color: #94a3b8; margin-right: 0.25rem; }
+  .cs-intel-strip code { color: #7dd3fc; font-size: 0.73rem; }
+
+  .cs-what { margin: 0; font-size: 0.86rem; line-height: 1.52; color: #cbd5e1; }
+  .cs-handled h3 {
+    margin: 0 0 0.42rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+  }
+  .cs-handled ul { margin: 0; padding-left: 1.15rem; display: grid; gap: 0.36rem; font-size: 0.83rem; line-height: 1.48; color: #e2e8f0; }
+
+  .cs-lesson {
+    margin-top: auto;
+    padding: 0.72rem 0.88rem;
+    border-radius: 10px;
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    background: rgba(16, 185, 129, 0.09);
+  }
+  .cs-lesson-label {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6ee7b7;
+    margin-bottom: 0.22rem;
+  }
+  .cs-lesson p { margin: 0; font-size: 0.81rem; line-height: 1.45; color: #d1fae5; }
+
+  .cs-actions { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+  .cs-link-nvd {
+    padding: 0.42rem 0.68rem;
+    border-radius: 7px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #94a3b8;
+    text-decoration: none;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(2, 6, 23, 0.45);
+  }
+  .cs-link-nvd:hover { color: #f8fafc; border-color: rgba(56, 189, 248, 0.45); }
+  .cs-btn {
+    padding: 0.48rem 0.88rem;
+    border-radius: 8px;
+    font-size: 0.79rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: #fff;
+    background: linear-gradient(135deg, #0284c7, #4f46e5);
+  }
+  .cs-btn:hover { opacity: 0.92; }
+  .cs-empty { text-align: center; color: #94a3b8; font-size: 0.9rem; margin: 2rem 0 3rem; }
+
+  .cs-tabletop-btn {
+    padding: 0.42rem 0.78rem;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    background: rgba(251, 191, 36, 0.1);
+    color: #fde68a;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cs-tabletop-btn.active {
+    background: rgba(251, 191, 36, 0.25);
+    border-color: rgba(251, 191, 36, 0.7);
+    color: #fef3c7;
+  }
+  .cs-reveal-btn {
+    display: none;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    border: 1px dashed rgba(52, 211, 153, 0.45);
+    background: rgba(16, 185, 129, 0.08);
+    color: #6ee7b7;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cs-reveal-btn:hover { background: rgba(16, 185, 129, 0.16); }
+  .cs-solution { display: flex; flex-direction: column; gap: 0.85rem; flex: 1; }
+  .cs-grid.tabletop-mode .cs-reveal-btn { display: block; }
+  .cs-grid.tabletop-mode .cs-card:not(.is-revealed) .cs-solution { display: none; }
+</style>

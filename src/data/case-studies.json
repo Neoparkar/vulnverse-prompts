@@ -1,0 +1,254 @@
+[
+  {
+    "id": "log4shell",
+    "cve": "CVE-2021-44228",
+    "title": "Log4Shell (Apache Log4j2)",
+    "year": "2021",
+    "category": "Supply Chain / Library",
+    "filterGroup": "Supply Chain",
+    "status": "KEV",
+    "severity": "CVSS 10.0 · Critical",
+    "timeline": "Exploited within hours of PoC",
+    "artifact": "log4j2.formatMsgNoLookups=true / JndiLookup.class",
+    "whatHappened": "A JNDI lookup flaw in Apache Log4j2 allowed unauthenticated remote code execution through crafted log strings—affecting everything from public web apps to buried vendor appliances.",
+    "howHandled": [
+      "Triage shifted immediately from 'which servers run Java?' to software composition analysis (SCA), JAR file scanning, and vendor attestation requests.",
+      "Defenders applied interim mitigations (setting log4j2.formatMsgNoLookups=true or removing JndiLookup.class) and blocked unexpected outbound LDAP/RMI egress.",
+      "Teams had to patch iteratively (2.15.0 -> 2.16.0 -> 2.17.1) as follow-up bypasses and DoS flaws emerged."
+    ],
+    "vmLesson": "You cannot prioritize a buried-library zero-day without an accurate SBOM/asset inventory and outbound egress monitoring. First patches are not always final.",
+    "playbookHref": "/prompts/zero-day-war-room",
+    "playbookLabel": "Run in Zero-Day War Room"
+  },
+  {
+    "id": "moveit",
+    "cve": "CVE-2023-34362",
+    "title": "MOVEit Transfer Zero-Day",
+    "year": "2023",
+    "category": "Managed File Transfer",
+    "filterGroup": "Web / App",
+    "status": "KEV",
+    "severity": "CVSS 9.8 · Critical",
+    "timeline": "Exploited pre-patch (zero-day)",
+    "artifact": "human2.aspx webshell / anomalous IIS POSTs",
+    "whatHappened": "A SQL injection vulnerability in Progress MOVEit Transfer was silently exploited by the Cl0p group before a patch existed, deploying the LEMURLOOT (human2.aspx) webshell to exfiltrate data.",
+    "howHandled": [
+      "Progress advised shutting down HTTP/HTTPS traffic (ports 80/443) to MOVEit servers immediately until the patch could be applied.",
+      "Defenders swept disks for unauthorized .aspx webshells (e.g., human2.aspx), reviewed IIS logs for anomalous POST requests, and rotated service accounts and encryption keys.",
+      "Security teams treated patching as step two—forensic data-loss scoping took priority because exfiltration happened prior to disclosure."
+    ],
+    "vmLesson": "When active exploitation precedes the patch, containment (taking the service offline or restricting IPs) and webshell hunting matter just as much as the version upgrade.",
+    "playbookHref": "/prompts/cve-advisory",
+    "playbookLabel": "Draft Advisory in Workbench"
+  },
+  {
+    "id": "citrix-bleed",
+    "cve": "CVE-2023-4966",
+    "title": "Citrix Bleed (NetScaler ADC & Gateway)",
+    "year": "2023",
+    "category": "Edge Appliance",
+    "filterGroup": "Edge / VPN",
+    "status": "KEV",
+    "severity": "CVSS 9.4 · Critical",
+    "timeline": "Exploited in wild pre-advisory",
+    "artifact": "NSC_AAAC session token reuse across IPs",
+    "whatHappened": "A buffer over-read in NetScaler ADC and Gateway leaked sensitive memory—including active authenticated session tokens—letting attackers hijack sessions and bypass MFA.",
+    "howHandled": [
+      "Organizations patched NetScaler appliances, but soon discovered attackers kept access using stolen session tokens that survived the upgrade.",
+      "Incident responders had to explicitly terminate all active and persistent user/ICA/AAA sessions after patching and rotate potentially exposed credentials.",
+      "Threat hunters correlated session reuse across different IP addresses and ASNs to spot hijacked connections."
+    ],
+    "vmLesson": "Patching closes the entry door, but it does not kick out an attacker who already holds a valid session token. Always pair edge auth patches with session revocation.",
+    "playbookHref": "/prompts/zero-day-war-room",
+    "playbookLabel": "Run in Zero-Day War Room"
+  },
+  {
+    "id": "xz-utils",
+    "cve": "CVE-2024-3094",
+    "title": "XZ Utils Backdoor",
+    "year": "2024",
+    "category": "Open-Source Backdoor",
+    "filterGroup": "Supply Chain",
+    "status": "Near-Miss",
+    "severity": "CVSS 10.0 · Critical",
+    "timeline": "Caught before wide production rollout",
+    "artifact": "xz/liblzma 5.6.0-5.6.1 (~500ms SSH delay)",
+    "whatHappened": "A malicious maintainer inserted an obfuscated backdoor into xz/liblzma 5.6.0 and 5.6.1 targeting SSH authentication on systemd-based Linux distributions. It was caught when engineer Andres Freund noticed ~500ms SSH login delays.",
+    "howHandled": [
+      "Distros and security teams immediately audited package versions across bleeding-edge/rolling Linux images (Fedora Rawhide, Debian unstable/testing, Kali, etc.) rather than stable enterprise releases.",
+      "Affected systems were downgraded to clean 5.4.x builds, and teams checked CI/CD containers and developer laptops where newer packages had drifted in.",
+      "The incident sparked broader monitoring of open-source maintainer handoffs and build-script diffs."
+    ],
+    "vmLesson": "Performance anomalies (~500ms CPU/login spikes) can be real security signals, and developer/CI machines often pull bleeding-edge packages long before production servers do.",
+    "playbookHref": "/prompts/exception-justification-memo",
+    "playbookLabel": "Open Exception Memo"
+  },
+  {
+    "id": "pan-os-globalprotect",
+    "cve": "CVE-2024-3400",
+    "title": "PAN-OS GlobalProtect Command Injection",
+    "year": "2024",
+    "category": "Edge Firewall / VPN",
+    "filterGroup": "Edge / VPN",
+    "status": "KEV",
+    "severity": "CVSS 10.0 · Critical",
+    "timeline": "Exploited ~3 weeks before disclosure",
+    "artifact": "/var/appweb writes / disable device telemetry",
+    "whatHappened": "An unauthenticated OS command injection flaw in Palo Alto Networks PAN-OS GlobalProtect gateway and device telemetry allowed root-level remote code execution on internet-facing firewalls.",
+    "howHandled": [
+      "Defenders first disabled device telemetry as an interim workaround where Threat Prevention signatures were unavailable, then rolled out hotfixes across exposed gateways.",
+      "Teams ran vendor integrity checks and pulled tech-support files to hunt for reverse shells, cron persistence, and unauthorized file writes in /var/appweb.",
+      "Organizations that confirmed compromise rebuilt appliances from scratch rather than trusting in-place hotfixes on a root-compromised firewall."
+    ],
+    "vmLesson": "When a perimeter firewall is compromised at root level, you cannot rely on the appliance's own logs or an in-place patch alone—isolate, check integrity externally, and plan full rebuilds.",
+    "playbookHref": "/prompts/zero-day-war-room",
+    "playbookLabel": "Run in Zero-Day War Room"
+  },
+  {
+    "id": "ivanti-connect-secure",
+    "cve": "CVE-2024-21887",
+    "title": "Ivanti Connect Secure (Chained VPN Flaws)",
+    "year": "2024",
+    "category": "VPN Appliance",
+    "filterGroup": "Edge / VPN",
+    "status": "KEV",
+    "severity": "CVSS 9.1 · Critical",
+    "timeline": "Chained w/ CVE-2023-46805 pre-patch",
+    "artifact": "Vendor XML mitigation + external ICT check",
+    "whatHappened": "Attackers chained an authentication bypass (CVE-2023-46805) with command injection (CVE-2024-21887) against Ivanti Connect Secure and Policy Secure gateways to steal credentials and plant persistent webshells.",
+    "howHandled": [
+      "Teams deployed vendor XML mitigation files immediately while waiting for staged patches, then verified appliances using the Integrity Checker Tool (ICT).",
+      "Because attackers tampered with internal ICT checks on some devices, responders relied on external ICT snapshots, network telemetry, and full factory resets.",
+      "Creds, Kerberos keys, and local admin accounts reachable from the VPN appliances were rotated before reconnecting devices."
+    ],
+    "vmLesson": "Edge appliances with blind EDR coverage create long dwell times. Treat vendor mitigation XMLs as temporary breathing room and plan clean factory resets on exposed VPNs.",
+    "playbookHref": "/prompts/cve-advisory",
+    "playbookLabel": "Draft Advisory in Workbench"
+  },
+  {
+    "id": "cisco-ios-xe",
+    "cve": "CVE-2023-20198",
+    "title": "Cisco IOS XE Web UI Zero-Day",
+    "year": "2023",
+    "category": "Network Infrastructure",
+    "filterGroup": "Edge / VPN",
+    "status": "KEV",
+    "severity": "CVSS 10.0 · Critical",
+    "timeline": "Tens of thousands exposed on disclosure",
+    "artifact": "no ip http server / rogue priv-15 accounts",
+    "whatHappened": "A privilege escalation flaw in the exposed HTTP/HTTPS Web UI of Cisco IOS XE devices let unauthenticated attackers create privilege-15 local accounts and deploy an in-memory Lua implant.",
+    "howHandled": [
+      "Defenders disabled the HTTP/HTTPS server feature (no ip http server / no ip http secure-server) on internet-facing switches and routers immediately.",
+      "Teams hunted for unexpected privilege-15 accounts, suspicious configuration diffs, and the Lua implant by sending targeted check probes before upgrading.",
+      "Affected devices were rebooted after patching to evict memory-resident implants, and TACACS+/local admin credentials were rotated."
+    ],
+    "vmLesson": "Management UIs should never sit directly on the public internet. Disabling an unused service is often faster—and safer—than waiting for an emergency maintenance window.",
+    "playbookHref": "/prompts/zero-day-war-room",
+    "playbookLabel": "Run in Zero-Day War Room"
+  },
+  {
+    "id": "proxylogon",
+    "cve": "CVE-2021-26855",
+    "title": "ProxyLogon (Microsoft Exchange Server)",
+    "year": "2021",
+    "category": "Email / On-Premises",
+    "filterGroup": "Web / App",
+    "status": "KEV",
+    "severity": "CVSS 9.8 · Critical",
+    "timeline": "Mass-exploited within hours of patch",
+    "artifact": "Test-ProxyLogon.ps1 / EOMT / .aspx webshells",
+    "whatHappened": "An SSRF flaw in on-premises Microsoft Exchange Server bypassed authentication and, when chained with post-auth flaws, gave attackers SYSTEM access—triggering automated mass deployment of webshells worldwide.",
+    "howHandled": [
+      "Administrators ran Microsoft's Test-ProxyLogon script and the Exchange Emergency Mitigation (EOMT) tool to check logs and apply URL rewrite mitigations ahead of full CUs.",
+      "Defenders audited Exchange directories for China Chopper and other .aspx webshells before and after applying Cumulative Updates.",
+      "Teams reviewed Active Directory for newly created accounts, mailbox forwarding rules, and exported PST archives."
+    ],
+    "vmLesson": "Mass-exploited flaws are automated within hours. Check for webshells immediately after disclosure—patching alone leaves existing backdoors active on the mail server.",
+    "playbookHref": "/prompts/cve-advisory",
+    "playbookLabel": "Draft Advisory in Workbench"
+  },
+  {
+    "id": "apache-struts-equifax",
+    "cve": "CVE-2017-5638",
+    "title": "Apache Struts 2 (Equifax Breach)",
+    "year": "2017",
+    "category": "Web Framework",
+    "filterGroup": "Web / App",
+    "status": "KEV",
+    "severity": "CVSS 10.0 · Critical",
+    "timeline": "Exploited days after public advisory",
+    "artifact": "OGNL payload in HTTP Content-Type header",
+    "whatHappened": "A flaw in Apache Struts 2's Jakarta Multipart parser allowed unauthenticated remote code execution via a crafted Content-Type HTTP header, leading to the Equifax breach affecting ~147 million people.",
+    "howHandled": [
+      "Mature teams used centralized app inventories and WAF signatures to block malicious Content-Type headers while rebuilding affected Java WAR files with patched Struts JARs.",
+      "At Equifax, expired TLS inspection certificates hid attacker traffic, and incomplete asset records missed an exposed consumer dispute portal for months.",
+      "Post-incident reviews enforced automated dependency scanning in CI/CD and strict ownership mapping for every internet-facing portal."
+    ],
+    "vmLesson": "An unpatched asset you don't know you own—and TLS visibility you let expire—will defeat even a well-staffed vulnerability management program.",
+    "playbookHref": "/prompts/exception-justification-memo",
+    "playbookLabel": "Open Exception Memo"
+  },
+  {
+    "id": "eternalblue",
+    "cve": "CVE-2017-0144",
+    "title": "EternalBlue (WannaCry & NotPetya)",
+    "year": "2017",
+    "category": "OS / Wormable SMB",
+    "filterGroup": "OS / Core",
+    "status": "KEV",
+    "severity": "CVSS 8.1 · Wormable",
+    "timeline": "Weaponized ~2 months post-MS17-010",
+    "artifact": "Disable SMBv1 + block TCP port 445",
+    "whatHappened": "A critical buffer overflow in Windows SMBv1 (patched via MS17-010) was leaked and weaponized by WannaCry and NotPetya, enabling wormable lateral movement across unpatched flat corporate networks.",
+    "howHandled": [
+      "Emergency response combined fast MS17-010 patching with disabling SMBv1 across Group Policy and blocking TCP port 445 at both the perimeter and internal network segments.",
+      "Where legacy OT/medical devices could not be patched immediately, teams isolated them into restricted VLANs with strict firewall rules.",
+      "Organizations accelerated offline backup testing and network micro-segmentation to prevent a single workstation from halting global operations."
+    ],
+    "vmLesson": "Patching speed matters, but network segmentation and disabling legacy protocols (SMBv1) are what stop a single missed host from turning into a company-wide outage.",
+    "playbookHref": "/prompts/zero-day-war-room",
+    "playbookLabel": "Run in Zero-Day War Room"
+  },
+  {
+    "id": "shellshock",
+    "cve": "CVE-2014-6271",
+    "title": "Shellshock (GNU Bash)",
+    "year": "2014",
+    "category": "OS / Core Utility",
+    "filterGroup": "OS / Core",
+    "status": "KEV",
+    "severity": "CVSS 9.8 · Critical",
+    "timeline": "Scanning started hours after disclosure",
+    "artifact": "() { :; }; in HTTP/CGI headers",
+    "whatHappened": "GNU Bash improperly executed trailing commands placed inside environment variable function definitions, exposing CGI web servers, SSH forced commands, and DHCP clients to trivial remote code execution.",
+    "howHandled": [
+      "Security teams scanned web servers for CGI endpoints and pushed emergency Bash updates across Linux, Unix, and macOS fleets.",
+      "Because initial patches were incomplete, follow-up advisories forced multiple rapid patch cycles within days.",
+      "WAF rules blocked suspicious () { :; }; payloads in HTTP headers while embedded appliances awaited vendor firmware updates."
+    ],
+    "vmLesson": "When a foundational OS utility breaks, look past standard servers—embedded appliances, network gear, and forgotten CGI scripts often carry the longest tail risk.",
+    "playbookHref": "/prompts/cve-advisory",
+    "playbookLabel": "Draft Advisory in Workbench"
+  },
+  {
+    "id": "heartbleed",
+    "cve": "CVE-2014-0160",
+    "title": "Heartbleed (OpenSSL)",
+    "year": "2014",
+    "category": "Cryptographic Library",
+    "filterGroup": "Supply Chain",
+    "status": "Historical",
+    "severity": "CVSS 7.5 · High",
+    "timeline": "Silent memory leak for ~2 years",
+    "artifact": "OpenSSL 1.0.1g+ & TLS private key reissue",
+    "whatHappened": "A missing bounds check in OpenSSL's TLS Heartbeat extension allowed attackers to read up to 64 KB of server memory per request—exposing private TLS keys, session cookies, and plaintext passwords without leaving logs.",
+    "howHandled": [
+      "Defenders upgraded OpenSSL (or recompiled without the heartbeat extension) across load balancers, web servers, VPNs, and embedded devices.",
+      "Critically, teams revoked and reissued TLS certificates with brand-new private keys, invalidated user sessions, and prompted password resets—because attackers could already have stolen the old keys.",
+      "External SSL/TLS scanners were used continuously to verify no forgotten endpoints remained vulnerable."
+    ],
+    "vmLesson": "After a memory-disclosure bug, updating the library isn't enough—reissue TLS keys and rotate exposed sessions or the vulnerability stays effectively open.",
+    "playbookHref": "/prompts/cve-advisory",
+    "playbookLabel": "Draft Advisory in Workbench"
+  }
+]

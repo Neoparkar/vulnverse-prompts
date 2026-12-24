@@ -1,0 +1,53 @@
+﻿---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PromptWorkbench from '../../components/PromptWorkbench.astro';
+
+export async function getStaticPaths() {
+  const prompts = await getCollection('prompts');
+  return prompts.map((p) => ({ params: { slug: p.id }, props: { prompt: p } }));
+}
+
+const { prompt } = Astro.props;
+---
+<BaseLayout title={`${prompt.data.title} — VulnVerse Prompts`} description={prompt.data.summary}>
+  <a href="/" class="back-link">← Back to all playbooks</a>
+
+  <div class="prompt-header">
+    <div class="meta-row">
+      <span class="cat-badge">{prompt.data.category}</span>
+      <span class="meta-item">Output: <strong>{prompt.data.outputFormat}</strong></span>
+      <span class="meta-item">Verified: <strong>{prompt.data.lastVerified}</strong></span>
+    </div>
+    <h1>{prompt.data.title}</h1>
+    <p class="prompt-summary">{prompt.data.summary}</p>
+    <div class="role-row">
+      {prompt.data.roles.map((r) => <span class="role-chip">{r}</span>)}
+      {prompt.data.testedModels.map((m) => <span class="model-chip">{m}</span>)}
+    </div>
+  </div>
+
+  <PromptWorkbench
+    slug={prompt.id}
+    title={prompt.data.title}
+    template={prompt.body ?? ''}
+    variables={prompt.data.variables}
+    presets={prompt.data.presets}
+    quickLoads={prompt.data.quickLoads}
+    sampleOutput={prompt.data.sampleOutput}
+    redactionWarning={prompt.data.redactionWarning}
+    untrustedInputVar={prompt.data.untrustedInputVar}
+  />
+
+  <style>
+    .back-link { display: inline-block; color: var(--cyan); text-decoration: none; font-size: 0.86rem; font-weight: 500; margin-bottom: 1.25rem; }
+    .back-link:hover { text-decoration: underline; }
+    .prompt-header { margin-bottom: 0.5rem; }
+    .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem; margin-bottom: 0.65rem; font-size: 0.8rem; color: var(--muted); }
+    .cat-badge { padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.72rem; font-weight: 700; background: rgba(56, 189, 248, 0.14); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.28); }
+    h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.02em; margin: 0 0 0.45rem; }
+    .prompt-summary { font-size: 1rem; color: var(--muted); margin: 0 0 0.85rem; max-width: 72ch; }
+    .role-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .role-chip, .model-chip { font-size: 0.72rem; padding: 0.2rem 0.5rem; border-radius: 5px; border: 1px solid var(--border); color: #cbd5e1; background: var(--surface); }
+  </style>
+</BaseLayout>
