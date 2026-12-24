@@ -1155,6 +1155,47 @@ function shortFormat(fmt: string): string {
     .vv-maker-right { padding-left: 0; border-left: none; border-top: 1px solid rgba(148, 163, 184, 0.14); padding-top: 1rem; }
   }
 </style>
+
+  <div class="vv-visits-row">
+    <span id="vv-visits" class="vv-visits-pill" aria-live="polite">Visits: —</span>
+  </div>
+
+<style is:global data-vv-visits-style>
+  .vv-visits-row {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 1.5rem 1.25rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .vv-visits-pill {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #94a3b8;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(15, 23, 42, 0.75);
+    letter-spacing: 0.01em;
+  }
+</style>
+
+<script is:inline>
+  (async () => {
+    const el = document.getElementById("vv-visits");
+    if (!el) return;
+    try {
+      const seen = sessionStorage.getItem("vv_counted");
+      const res = await fetch("/api/visits", { method: seen ? "GET" : "POST" });
+      if (!res.ok) throw new Error("Counter request failed");
+      if (!seen) sessionStorage.setItem("vv_counted", "1");
+      const data = await res.json();
+      el.textContent = `Visits: ${Number(data.count).toLocaleString()}`;
+    } catch {
+      el.remove();
+    }
+  })();
+</script>
 </BaseLayout>
 <style is:global data-fav-global-fix>
   .fav-list {
