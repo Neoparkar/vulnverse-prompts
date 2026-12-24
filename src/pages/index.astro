@@ -849,6 +849,174 @@ function shortFormat(fmt: string): string {
     .grid.compact .cta-card { display: none; }
     .empty-state { text-align: center; padding: 3rem 1rem; color: var(--muted); }
   </style>
+
+  <section class="vv-maker-wrap" aria-label="About the developer">
+    <div class="vv-maker-card">
+      <div class="vv-maker-left">
+        <div class="vv-maker-avatar" aria-hidden="true">NC</div>
+        <div class="vv-maker-id">
+          <div class="vv-maker-eyebrow">Built by a Practitioner · Independent Project</div>
+          <h2 class="vv-maker-name">Naveen Chakravarty</h2>
+          <p class="vv-maker-bio">
+            Principal Engineer in Vulnerability Management based in Bengaluru. I build local-first,
+            zero-telemetry tools drawn from real Patch Tuesday cycles, zero-day war rooms, and
+            scanner workflows—so security teams spend less time formatting prompts and more time fixing risk.
+          </p>
+          <div class="vv-maker-badges">
+            <span>CCAIO (BCAA UK)</span>
+            <span>Cisco Ethical Hacker</span>
+            <span>Qualys · Rapid7 · Tenable</span>
+            <span>BSc Computer Science</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="vv-maker-right">
+        <div class="vv-maker-subhead">Also in the Ecosystem</div>
+        <a href="https://sinach.vulnverse.in" target="_blank" rel="noopener noreferrer" class="vv-eco-link">
+          <strong>SINACH Studio ↗</strong>
+          <small>Local-first Windows API client (Tauri / Rust)</small>
+        </a>
+                <div class="vv-eco-link is-soon" aria-disabled="true">
+          <div class="vv-eco-row">
+            <strong>VulnVerse</strong>
+            <span class="vv-eco-badge">Coming Soon</span>
+          </div>
+          <small>Cybersecurity education &amp; guides</small>
+        </div>
+                <div class="vv-eco-link is-soon" aria-disabled="true">
+          <div class="vv-eco-row">
+            <strong>VulnFusion</strong>
+            <span class="vv-eco-badge">Coming Soon</span>
+          </div>
+          <small>Cross-scanner asset correlation</small>
+        </div>
+        <div class="vv-maker-social">
+          <a href="https://github.com/Neoparkar" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/naveen-chakravarty/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a href="mailto:feedback@vulnverse.in">Email</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<style is:global data-vv-maker-style>
+  .vv-maker-wrap {
+    max-width: 1200px;
+    margin: 2.5rem auto 1rem;
+    padding: 0 1rem;
+  }
+  .vv-maker-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border-radius: 16px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.92));
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+  .vv-maker-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.1rem;
+  }
+  .vv-maker-avatar {
+    flex-shrink: 0;
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.04em;
+    color: #f8fafc;
+    background: linear-gradient(135deg, #0284c7, #4f46e5);
+    border: 1px solid rgba(125, 211, 252, 0.45);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+  }
+  .vv-maker-eyebrow {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #38bdf8;
+    margin-bottom: 0.25rem;
+  }
+  .vv-maker-name {
+    margin: 0 0 0.45rem;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #f8fafc;
+    letter-spacing: -0.02em;
+  }
+  .vv-maker-bio {
+    margin: 0 0 0.85rem;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: #cbd5e1;
+  }
+  .vv-maker-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .vv-maker-badges span {
+    padding: 0.22rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.71rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    background: rgba(148, 163, 184, 0.1);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+  }
+  .vv-maker-right {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding-left: 1.25rem;
+    border-left: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .vv-maker-subhead {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+    margin-bottom: 0.15rem;
+  }
+  .vv-eco-link {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.52rem 0.72rem;
+    border-radius: 9px;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(2, 6, 23, 0.55);
+    text-decoration: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .vv-eco-link:hover {
+    border-color: rgba(56, 189, 248, 0.45);
+    background: rgba(14, 165, 233, 0.08);
+  }
+  .vv-eco-link strong { font-size: 0.82rem; color: #f8fafc; }
+  .vv-eco-link small { font-size: 0.72rem; color: #94a3b8; }
+  .vv-maker-social {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .vv-maker-social a { color: #7dd3fc; text-decoration: none; }
+  .vv-maker-social a:hover { color: #f8fafc; }
+
+  @media (max-width: 820px) {
+    .vv-maker-card { grid-template-columns: 1fr; }
+    .vv-maker-right { padding-left: 0; border-left: none; border-top: 1px solid rgba(148, 163, 184, 0.14); padding-top: 1rem; }
+  }
+</style>
 </BaseLayout>
 <style is:global data-fav-global-fix>
   .fav-list {
@@ -1050,4 +1218,48 @@ function shortFormat(fmt: string): string {
     text-decoration: none;
   }
   .vv-cve-search-hint[hidden] { display: none; }
+</style>
+<style is:global data-vv-eco-soon-style>
+  .vv-eco-link.is-soon {
+    opacity: 0.72;
+    cursor: default;
+    border-style: dashed;
+  }
+  .vv-eco-link.is-soon:hover {
+    border-color: rgba(148, 163, 184, 0.14);
+    background: rgba(2, 6, 23, 0.55);
+  }
+  .vv-eco-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .vv-eco-badge {
+    padding: 0.1rem 0.42rem;
+    border-radius: 999px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #fde68a;
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    white-space: nowrap;
+  }
+</style>
+<style is:global data-vv-maker-polish>
+  .vv-maker-left {
+    align-items: center;
+  }
+  .vv-maker-avatar {
+    background: #0b1120 !important;
+    color: #f8fafc !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  }
+  .vv-eco-link:not(.is-soon) {
+    border-color: rgba(56, 189, 248, 0.32) !important;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(2, 6, 23, 0.72)) !important;
+  }
 </style>
