@@ -1157,7 +1157,12 @@ function shortFormat(fmt: string): string {
 </style>
 
   <div class="vv-visits-row">
-    <span id="vv-visits" class="vv-visits-pill" aria-live="polite">Visits: —</span>
+    <span id="vv-visits" class="vv-visits-pill" aria-live="polite" title="Anonymous aggregate visits — zero cookies, zero telemetry">
+      <span class="vv-visits-dot" aria-hidden="true"></span>
+      <span class="vv-visits-label">Visits</span>
+      <span class="vv-visits-divider" aria-hidden="true"></span>
+      <span id="vv-visits-count" class="vv-visits-count">—</span>
+    </span>
   </div>
 
 <style is:global data-vv-visits-style>
@@ -1190,7 +1195,7 @@ function shortFormat(fmt: string): string {
       if (!res.ok) throw new Error("Counter request failed");
       if (!seen) sessionStorage.setItem("vv_counted", "1");
       const data = await res.json();
-      el.textContent = `Visits: ${Number(data.count).toLocaleString()}`;
+      const countEl = document.getElementById("vv-visits-count"); if (countEl) countEl.textContent = Number(data.count).toLocaleString();
     } catch {
       el.remove();
     }
@@ -1440,5 +1445,56 @@ function shortFormat(fmt: string): string {
   .vv-eco-link:not(.is-soon) {
     border-color: rgba(56, 189, 248, 0.32) !important;
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(2, 6, 23, 0.72)) !important;
+  }
+</style>
+<style is:global data-vv-visits-polish>
+  .vv-visits-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
+    padding: 0.3rem 0.72rem !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(56, 189, 248, 0.25) !important;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.88)) !important;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.05) inset,
+      0 4px 14px rgba(2, 6, 23, 0.45) !important;
+    backdrop-filter: blur(8px) !important;
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif !important;
+    line-height: 1 !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+  }
+  .vv-visits-pill:hover {
+    border-color: rgba(56, 189, 248, 0.45) !important;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.08) inset,
+      0 0 0 3px rgba(56, 189, 248, 0.08) !important;
+  }
+  .vv-visits-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #38bdf8;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+    flex-shrink: 0;
+  }
+  .vv-visits-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #94a3b8;
+  }
+  .vv-visits-divider {
+    width: 1px;
+    height: 11px;
+    background: rgba(148, 163, 184, 0.24);
+  }
+  .vv-visits-count {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #e2e8f0;
   }
 </style>
