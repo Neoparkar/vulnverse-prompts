@@ -746,5 +746,177 @@ const { title, description = "Operational security prompt templates with client-
     }
   })();
 </script>
+
+<style is:global data-vv-kev-prefill-style>
+  .vv-kev-banner {
+    margin: 0.75rem auto 1rem;
+    max-width: 1120px;
+    padding: 0.7rem 0.9rem;
+    border-radius: 12px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.88));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+    font-size: 0.78rem;
+    color: #e2e8f0;
+  }
+  .vv-kev-banner-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+    min-width: 0;
+  }
+  .vv-kev-banner-cve {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 700;
+    color: #7dd3fc;
+  }
+  .vv-kev-banner-sub {
+    font-size: 0.72rem;
+    color: #94a3b8;
+  }
+  .vv-kev-banner-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .vv-kev-banner-btn {
+    padding: 0.28rem 0.62rem;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(30, 41, 59, 0.85);
+    color: #e2e8f0;
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .vv-kev-banner-btn:hover {
+    border-color: rgba(56, 189, 248, 0.6);
+    color: #fff;
+  }
+</style>
+
+<script is:inline data-vv-kev-prefill>
+  (() => {
+    if (!location.pathname.startsWith("/prompts/")) return;
+    const params = new URLSearchParams(location.search);
+    const urlCve = params.get("cve");
+    let data = null;
+
+    try {
+      const raw = sessionStorage.getItem("vv_kev_prefill");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!urlCve || parsed.cve === urlCve) data = parsed;
+      }
+    } catch {}
+
+    if (!data && urlCve) data = { cve: urlCve };
+    if (!data || !data.cve) return;
+
+    const vendorProd = [data.vendor, data.product].filter(Boolean).join(" ").trim();
+    const summaryBlock = [
+      `CVE: ${data.cve}`,
+      vendorProd ? `Product: ${vendorProd}` : "",
+      data.name ? `Vulnerability: ${data.name}` : "",
+      data.desc ? `Description: ${data.desc}` : "",
+      data.due ? `CISA KEV Due Date: ${data.due}` : "",
+      data.added ? `Date Added to KEV: ${data.added}` : ""
+    ].filter(Boolean).join("\n");
+
+    const setField = (el, val) => {
+      if (!el || !val) return false;
+      el.value = val;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    };
+
+    const getHint = (el) => {
+      const id = el.id || "";
+      const label = id ? document.querySelector(`label[for="${CSS.escape(id)}"]`)?.textContent || "" : "";
+      const parentLabel = el.closest("label")?.textContent || "";
+      return `${el.name || ""} ${id} ${el.placeholder || ""} ${label} ${parentLabel}`.toLowerCase();
+    };
+
+    const applyPrefill = () => {
+      let filled = 0;
+      const fields = Array.from(document.querySelectorAll("input[type='text'], input:not([type]), textarea"));
+      for (const el of fields) {
+        const hint = getHint(el);
+        if (/cve/.test(hint) && el.tagName === "INPUT") {
+          if (setField(el, data.cve)) filled++;
+        } else if (/(vendor|product|asset|system|software|technology|platform)/.test(hint) && vendorProd && el.tagName === "INPUT") {
+          if (setField(el, vendorProd)) filled++;
+        } else if (/(due|deadline|sla|target date)/.test(hint) && data.due && el.tagName === "INPUT") {
+          if (setField(el, data.due)) filled++;
+        } else if (/(title|vuln|vulnerability|finding|name|subject)/.test(hint) && (data.name || data.cve) && el.tagName === "INPUT") {
+          if (setField(el, data.name || data.cve)) filled++;
+        } else if (/(desc|context|detail|summary|advisory|notes|input|paste|raw)/.test(hint) && el.tagName === "TEXTAREA") {
+          if (setField(el, summaryBlock)) filled++;
+        }
+      }
+
+      if (!document.getElementById("vv-kev-banner")) {
+        const banner = document.createElement("div");
+        banner.id = "vv-kev-banner";
+        banner.className = "vv-kev-banner";
+        const meta = document.createElement("div");
+        meta.className = "vv-kev-banner-meta";
+        const top = document.createElement("div");
+        top.innerHTML = `<span class="vv-kev-banner-cve">KEV Loaded:</span> `;
+        top.appendChild(document.createTextNode(`${data.cve}${vendorProd ? " — " + vendorProd : ""}`));
+        const sub = document.createElement("div");
+        sub.className = "vv-kev-banner-sub";
+        sub.textContent = filled > 0
+          ? `Auto-filled ${filled} matching field${filled === 1 ? "" : "s"} from CISA KEV.`
+          : "Use Copy Context to paste full CISA KEV details into any field.";
+        meta.appendChild(top);
+        meta.appendChild(sub);
+
+        const btns = document.createElement("div");
+        btns.className = "vv-kev-banner-btns";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "vv-kev-banner-btn";
+        copyBtn.textContent = "Copy Context";
+        copyBtn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(summaryBlock);
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => (copyBtn.textContent = "Copy Context"), 1500);
+          } catch {}
+        };
+
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "vv-kev-banner-btn";
+        closeBtn.textContent = "Dismiss";
+        closeBtn.onclick = () => {
+          try { sessionStorage.removeItem("vv_kev_prefill"); } catch {}
+          banner.remove();
+        };
+
+        btns.appendChild(copyBtn);
+        btns.appendChild(closeBtn);
+        banner.appendChild(meta);
+        banner.appendChild(btns);
+
+        const host = document.querySelector("main") || document.body;
+        host.prepend(banner);
+      }
+    };
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => setTimeout(applyPrefill, 80));
+    } else {
+      setTimeout(applyPrefill, 80);
+    }
+  })();
+</script>
 </body>
 </html>
