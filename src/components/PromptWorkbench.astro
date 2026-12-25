@@ -673,7 +673,7 @@ const nextStep = RUNBOOK_CHAINS[slug];
   const TOOL_URLS: Record<string, { prefill?: string; open: string; label: string }> = {
     chatgpt: { prefill: 'https://chatgpt.com/?q=', open: 'https://chatgpt.com/', label: 'ChatGPT' },
     claude: { prefill: 'https://claude.ai/new?q=', open: 'https://claude.ai/new', label: 'Claude' },
-    copilot: { prefill: 'https://copilot.microsoft.com/?q=', open: 'https://copilot.microsoft.com/', label: 'Copilot' },
+    copilot: { open: 'https://copilot.microsoft.com/', label: 'Copilot' },
     gemini: { open: 'https://gemini.google.com/app', label: 'Gemini' },
   };
 
@@ -714,11 +714,13 @@ const nextStep = RUNBOOK_CHAINS[slug];
 
       // 3. Honest toast feedback
       if (!win) {
-        showToast(syncCopied ? `Popup blocked — copied! Ctrl+V in ${cfg.label}` : 'Popup blocked');
+        showToast(syncCopied ? `Popup blocked — copied! Press Ctrl+V in ${cfg.label}` : 'Popup blocked — click Copy Prompt first');
       } else if (canPrefill) {
-        showToast(`✓ Opened ${cfg.label} (copied — Ctrl+V if empty)`);
+        showToast(`✓ Sent to ${cfg.label} (also copied to clipboard)`);
+      } else if (syncCopied) {
+        showToast(`✓ Copied — press Ctrl+V in ${cfg.label}`);
       } else {
-        showToast(`✓ Copied — Ctrl+V in ${cfg.label}`);
+        showToast(`Opened ${cfg.label} — click Copy Prompt if clipboard is empty`);
       }
     });
   });
