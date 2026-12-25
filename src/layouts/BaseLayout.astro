@@ -861,6 +861,9 @@ const { title, description = "Operational security prompt templates with client-
       }
       if (ctxEl && setField(ctxEl, summaryBlock)) filled++;
 
+      // Consume the prefill once so refreshes or other playbooks start blank
+      try { sessionStorage.removeItem("vv_kev_prefill"); } catch {}
+
       if (!document.getElementById("vv-kev-banner")) {
         const banner = document.createElement("div");
         banner.id = "vv-kev-banner";
