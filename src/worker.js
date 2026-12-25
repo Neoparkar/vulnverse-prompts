@@ -4,7 +4,7 @@ export default {
 
 // --- Auto-cached CISA KEV feed (zero client telemetry) ---
 if (url.pathname === "/api/kev" && request.method === "GET") {
-  const CACHE_KEY = "kev_cache_v2";
+  const CACHE_KEY = "kev_cache_v3";
   const KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json";
 
   try {
@@ -30,18 +30,59 @@ if (url.pathname === "/api/kev" && request.method === "GET") {
 
     const data = await upstream.json();
     const vulns = Array.isArray(data.vulnerabilities) ? data.vulnerabilities : [];
-    const latest = vulns
+    const topFive = vulns
       .sort((a, b) => String(b.dateAdded || "").localeCompare(String(a.dateAdded || "")))
-      .slice(0, 5)
-      .map(v => ({
-        cve: v.cveID || "",
+      .slice(0, 5);
+
+    const latest = await Promise.all(topFive.map(async (v) => {
+      const cve = v.cveID || "";
+      let affected = [];
+      if (cve) {
+        try {
+          const cveRes = await fetch(`https://cveawg.mitre.org/api/cve/${encodeURIComponent(cve)}`, {
+            headers: { "user-agent": "vulnverse-prompts-worker/1.0" }
+          });
+          if (cveRes.ok) {
+            const cveJson = await cveRes.json();
+            const rawAffected = cveJson?.containers?.cna?.affected;
+            if (Array.isArray(rawAffected)) {
+              affected = rawAffected.slice(0, 5).map((a) => ({
+                vendor: a.vendor || "",
+                product: a.product || "",
+                defaultStatus: a.defaultStatus || "unknown",
+                versions: Array.isArray(a.versions)
+                  ? a.versions.slice(0, 4).map((ver) => {
+                      const base = ver.version && ver.version !== "0" ? String(ver.version) : "";
+                      const bound = ver.lessThan
+                        ? `< ${ver.lessThan}`
+                        : ver.lessThanOrEqual
+                          ? `<= ${ver.lessThanOrEqual}`
+                          : "";
+                      return {
+                        label: [base, bound].filter(Boolean).join(" ") || "unspecified",
+                        status: ver.status || "unknown"
+                      };
+                    })
+                  : []
+              }));
+            }
+          }
+        } catch {
+          // Skip enrichment gracefully on timeout or parse error
+        }
+      }
+
+      return {
+        cve,
         vendor: v.vendorProject || "",
         product: v.product || "",
         name: v.vulnerabilityName || "",
         desc: v.shortDescription || "",
         added: v.dateAdded || "",
-        due: v.dueDate || ""
-      }));
+        due: v.dueDate || "",
+        affected
+      };
+    }));
 
     const payload = {
       updatedAt: new Date().toISOString(),
