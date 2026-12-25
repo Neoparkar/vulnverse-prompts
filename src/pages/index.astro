@@ -1,7 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import liveThreat from '../data/live-threat.json';
 
 const allPrompts = await getCollection('prompts');
 
@@ -38,13 +37,7 @@ function shortFormat(fmt: string): string {
 ---
 
 <BaseLayout title="VulnVerse Prompts — Security Playbook Library">
-  <a href={liveThreat.href} class="live-threat-strip">
-    <span class="lt-badge">{liveThreat.label}</span>
-    <span class="lt-text">{liveThreat.headline}</span>
-    <span class="lt-cta">{liveThreat.cta}</span>
-  </a>
-
-  <section class="hero">
+<section class="hero">
     <div class="hero-copy">
       <span class="eyebrow">Operational Security AI Playbooks</span>
       <h1>Battle-tested prompts for <span class="gradient-text">modern security teams</span>.</h1>
@@ -1242,16 +1235,7 @@ function shortFormat(fmt: string): string {
   }
 </style>
 <style is:global data-new-features>
-  .live-threat-strip {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem;
-    margin-bottom: 1.35rem; padding: 0.62rem 0.95rem; border-radius: 10px;
-    border: 1px solid rgba(244, 63, 94, 0.35);
-    background: linear-gradient(90deg, rgba(244, 63, 94, 0.14), rgba(15, 23, 42, 0.75) 55%);
-    text-decoration: none; color: #f8fafc; font-size: 0.84rem;
-    transition: border-color 0.15s ease, transform 0.15s ease;
-  }
-  .live-threat-strip:hover { border-color: rgba(251, 113, 133, 0.7); transform: translateY(-1px); }
-  .lt-badge { padding: 0.16rem 0.5rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(244, 63, 94, 0.28); color: #fecdd3; }
+.lt-badge { padding: 0.16rem 0.5rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(244, 63, 94, 0.28); color: #fecdd3; }
   .lt-text { flex: 1; min-width: 200px; font-weight: 500; }
   .lt-cta { color: #7dd3fc; font-weight: 600; font-size: 0.8rem; white-space: nowrap; }
 

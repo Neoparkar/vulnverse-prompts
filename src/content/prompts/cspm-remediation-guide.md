@@ -1,4 +1,4 @@
-﻿---
+---
 title: "CSPM Alert to Terraform / CLI Fix"
 category: "CSPM"
 summary: "Turn Prisma Cloud, Wiz, or Defender for Cloud alerts into safe Terraform, CLI fixes, and validation commands."
@@ -7,7 +7,7 @@ testedModels: ["Claude", "GPT", "Gemini", "Copilot"]
 lastVerified: "2026-12"
 redactionWarning: "Mask real cloud account IDs, subscription IDs, bucket names, and resource ARNs."
 variables: ["CSPM_PLATFORM", "ALERT_NAME", "CLOUD_AND_IAC", "RESOURCE_CONTEXT"]
-untrustedInputVar: "ALERT_NAME"
+untrustedInputVar: "CLOUD_AND_IAC"
 outputFormat: "Remediation Playbook + IaC"
 presets:
   CSPM_PLATFORM:
