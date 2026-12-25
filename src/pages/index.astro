@@ -1759,6 +1759,39 @@ function shortFormat(fmt: string): string {
     line-height: 1.45;
     color: #cbd5e1;
   }
+  /* Compact KEV rows (overrides older multi-line spacing) */
+  .vv-kev-list {
+    gap: 0.4rem !important;
+  }
+  .vv-kev-item {
+    padding: 0.52rem 0.78rem !important;
+    row-gap: 0.25rem !important;
+    align-items: center !important;
+  }
+  .vv-kev-mid,
+  .vv-kev-left,
+  .vv-kev-right {
+    min-height: 0 !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  .vv-kev-details {
+    grid-column: 1 / -1;
+    padding-top: 0.22rem !important;
+    margin-top: 0 !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.08) !important;
+  }
+  .vv-kev-summary {
+    line-height: 1.2;
+    padding: 0.05rem 0;
+  }
+  .vv-kev-details[open] {
+    padding-top: 0.45rem !important;
+    border-top-color: rgba(148, 163, 184, 0.16) !important;
+  }
+  .vv-kev-details .vv-kev-actions {
+    padding-top: 0.4rem !important;
+  }
 </style>
 
 <script is:inline data-vv-kev-loader>
