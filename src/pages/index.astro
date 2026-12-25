@@ -1774,6 +1774,78 @@ function shortFormat(fmt: string): string {
     margin: 0;
     padding: 0.35rem 0 0;
   }
+  .vv-kev-aff-wrap {
+    margin: 0.4rem 0 0.25rem;
+    overflow-x: auto;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 8px;
+    background: rgba(2, 6, 23, 0.55);
+  }
+  .vv-kev-aff-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.72rem;
+    color: #e2e8f0;
+  }
+  .vv-kev-aff-table th {
+    text-align: left;
+    padding: 0.36rem 0.55rem;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .vv-kev-aff-table td {
+    padding: 0.38rem 0.55rem;
+    vertical-align: top;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  }
+  .vv-kev-aff-table tr:last-child td {
+    border-bottom: none;
+  }
+  .vv-kev-status {
+    display: inline-block;
+    padding: 0.1rem 0.42rem;
+    border-radius: 4px;
+    font-size: 0.66rem;
+    font-weight: 600;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #cbd5e1;
+    background: rgba(148, 163, 184, 0.1);
+  }
+  .vv-kev-status--unaffected {
+    border-color: rgba(52, 211, 153, 0.4);
+    background: rgba(16, 185, 129, 0.14);
+    color: #6ee7b7;
+  }
+  .vv-kev-status--affected {
+    border-color: rgba(251, 113, 133, 0.4);
+    background: rgba(244, 63, 94, 0.14);
+    color: #fda4af;
+  }
+  .vv-kev-ver {
+    display: inline-block;
+    margin: 0 0.28rem 0.22rem 0;
+    padding: 0.12rem 0.4rem;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.67rem;
+    background: rgba(148, 163, 184, 0.12);
+    color: #e2e8f0;
+  }
+  .vv-kev-ver--affected {
+    background: rgba(244, 63, 94, 0.15);
+    color: #fda4af;
+  }
+  .vv-kev-ver--unaffected {
+    background: rgba(16, 185, 129, 0.14);
+    color: #6ee7b7;
+  }
+  .vv-kev-ver-empty {
+    color: #64748b;
+  }
 </style>
 
 <script is:inline data-vv-kev-loader>
@@ -1835,6 +1907,34 @@ function shortFormat(fmt: string): string {
                 </div>
                 <details class="vv-kev-details">
                   <summary class="vv-kev-summary">Details &amp; Send</summary>
+                  ${Array.isArray(v.affected) && v.affected.length ? `
+                    <div class="vv-kev-aff-wrap">
+                      <table class="vv-kev-aff-table">
+                        <thead>
+                          <tr>
+                            <th>Vendor</th>
+                            <th>Product</th>
+                            <th>Default status</th>
+                            <th>Versions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          ${v.affected.map((a) => `
+                            <tr>
+                              <td>${esc(a.vendor || "—")}</td>
+                              <td>${esc(a.product || "—")}</td>
+                              <td><span class="vv-kev-status vv-kev-status--${esc(a.defaultStatus)}">${esc(a.defaultStatus)}</span></td>
+                              <td>
+                                ${Array.isArray(a.versions) && a.versions.length
+                                  ? a.versions.map((ver) => `<span class="vv-kev-ver vv-kev-ver--${esc(ver.status)}">${esc(ver.label)}</span>`).join("")
+                                  : '<span class="vv-kev-ver-empty">—</span>'}
+                              </td>
+                            </tr>
+                          `).join("")}
+                        </tbody>
+                      </table>
+                    </div>
+                  ` : ""}
                   ${descText ? `<p class="vv-kev-desc vv-kev-desc--expanded">${esc(descText)}</p>` : ""}
                   <div class="vv-kev-actions">
                     ${chips}
