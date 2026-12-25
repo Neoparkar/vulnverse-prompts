@@ -1511,3 +1511,174 @@ function shortFormat(fmt: string): string {
     }
   }
 </style>
+
+<style is:global data-vv-kev-style>
+  .vv-kev-card {
+    margin-bottom: 0.9rem;
+    padding: 0.85rem;
+    border-radius: 14px;
+    border: 1px solid rgba(244, 63, 94, 0.28);
+    background: linear-gradient(180deg, rgba(30, 15, 25, 0.72), rgba(15, 23, 42, 0.78));
+    box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35);
+  }
+  .vv-kev-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+  .vv-kev-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fda4af;
+  }
+  .vv-kev-pulse {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fb7185;
+    box-shadow: 0 0 8px rgba(251, 113, 133, 0.9);
+    animation: vv-kev-blink 1.6s ease-in-out infinite;
+  }
+  .vv-kev-badge {
+    font-size: 0.62rem;
+    font-weight: 700;
+    padding: 0.14rem 0.42rem;
+    border-radius: 999px;
+    color: #fecdd3;
+    background: rgba(244, 63, 94, 0.16);
+    border: 1px solid rgba(244, 63, 94, 0.3);
+  }
+  .vv-kev-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+  }
+  .vv-kev-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    padding: 0.48rem 0.58rem;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(2, 6, 23, 0.42);
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .vv-kev-item:hover {
+    border-color: rgba(251, 113, 133, 0.45);
+    background: rgba(244, 63, 94, 0.08);
+  }
+  .vv-kev-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+  .vv-kev-cve {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #f8fafc;
+    white-space: nowrap;
+  }
+  .vv-kev-due {
+    font-size: 0.63rem;
+    color: #fda4af;
+    white-space: nowrap;
+  }
+  .vv-kev-name {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .vv-kev-foot {
+    margin-top: 0.55rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.64rem;
+    color: #64748b;
+  }
+  @keyframes vv-kev-blink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.85); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vv-kev-pulse { animation: none; }
+  }
+</style>
+
+<script is:inline data-vv-kev-loader>
+  (async () => {
+    try {
+      const res = await fetch("/api/kev");
+      if (!res.ok) return;
+      const data = await res.json();
+      const items = Array.isArray(data.items) ? data.items.slice(0, 4) : [];
+      if (!items.length) return;
+
+      // Locate the existing Pinned Playbooks sidebar card and insert KEV feed above it
+      const pinnedCard = Array.from(document.querySelectorAll("aside, section, div")).find(
+        el => el.children.length > 0 && /PINNED PLAYBOOKS/i.test(el.firstElementChild?.textContent || "")
+      );
+      if (!pinnedCard || document.getElementById("vv-kev-card")) return;
+
+      const card = document.createElement("div");
+      card.id = "vv-kev-card";
+      card.className = "vv-kev-card";
+      card.innerHTML = `
+        <div class="vv-kev-head">
+          <span class="vv-kev-title"><span class="vv-kev-pulse" aria-hidden="true"></span>Latest Critical / KEV</span>
+          <span class="vv-kev-badge">CISA</span>
+        </div>
+        <div class="vv-kev-list">
+          ${items.map(v => {
+            const label = [v.vendor, v.product].filter(Boolean).join(" ") || v.name;
+            const href = "/prompts/zero-day-war-room/?cve=" + encodeURIComponent(v.cve);
+            return `
+              <a class="vv-kev-item" href="${href}" title="Open ${v.cve} in Zero-Day War Room">
+                <div class="vv-kev-row">
+                  <span class="vv-kev-cve">${v.cve}</span>
+                  <span class="vv-kev-due">${v.due ? "Due " + v.due : ""}</span>
+                </div>
+                <span class="vv-kev-name">${label}</span>
+              </a>
+            `;
+          }).join("")}
+        </div>
+        <div class="vv-kev-foot">
+          <span>Cached edge feed</span>
+          <span>Click → War Room</span>
+        </div>
+      `;
+
+      pinnedCard.parentNode.insertBefore(card, pinnedCard);
+
+      // Keep top ACTIVE KEV DROP banner text in sync with the newest entry
+      const top = items[0];
+      const banner = Array.from(document.querySelectorAll("a, div, p, span")).find(
+        el => el.textContent && el.textContent.includes("ACTIVE KEV DROP") && el.children.length <= 3
+      );
+      if (banner && top.cve) {
+        const textNode = Array.from(banner.querySelectorAll("span, a, p")).pop();
+        if (textNode && !textNode.textContent.includes("ACTIVE KEV DROP")) {
+          const shortName = [top.vendor, top.product].filter(Boolean).join(" ") || top.name;
+          textNode.textContent = `${shortName} (${top.cve}) — CISA KEV due ${top.due || "ASAP"}`;
+        }
+      }
+    } catch {
+      // Fail quietly so the sidebar stays clean
+    }
+  })();
+</script>
