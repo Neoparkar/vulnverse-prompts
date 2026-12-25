@@ -818,13 +818,17 @@ const { title, description = "Operational security prompt templates with client-
     if (!data || !data.cve) return;
 
     const vendorProd = [data.vendor, data.product].filter(Boolean).join(" ").trim();
+    const kevMeta = [
+      data.added ? `CISA KEV Added: ${data.added}` : "",
+      data.due ? `Due: ${data.due}` : ""
+    ].filter(Boolean).join(" | ");
+
     const summaryBlock = [
       `CVE: ${data.cve}`,
       vendorProd ? `Product: ${vendorProd}` : "",
       data.name ? `Vulnerability: ${data.name}` : "",
       data.desc ? `Description: ${data.desc}` : "",
-      data.due ? `CISA KEV Due Date: ${data.due}` : "",
-      data.added ? `Date Added to KEV: ${data.added}` : ""
+      kevMeta
     ].filter(Boolean).join("\n");
 
     const setField = (el, val) => {
@@ -835,35 +839,48 @@ const { title, description = "Operational security prompt templates with client-
       return true;
     };
 
-    const getHint = (el) => {
-      const id = el.id || "";
-      const label = id ? document.querySelector(`label[for="${CSS.escape(id)}"]`)?.textContent || "" : "";
-      const parentLabel = el.closest("label")?.textContent || "";
-      return `${el.name || ""} ${id} ${el.placeholder || ""} ${label} ${parentLabel}`.toLowerCase();
-    };
-
     const applyPrefill = () => {
+      const wb = document.querySelector(".workbench");
+      if (!wb) return;
+      const untrustedName = (wb.getAttribute("data-untrusted") || "").trim();
+      const textareas = Array.from(wb.querySelectorAll("textarea[data-var]"));
       let filled = 0;
-      const fields = Array.from(document.querySelectorAll("input[type='text'], input:not([type]), textarea"));
-      for (const el of fields) {
-        const hint = getHint(el);
-        if (/cve/.test(hint) && el.tagName === "INPUT") {
-          if (setField(el, data.cve)) filled++;
-        } else if (/(vendor|product|asset|system|software|technology|platform)/.test(hint) && vendorProd && el.tagName === "INPUT") {
-          if (setField(el, vendorProd)) filled++;
-        } else if (/(due|deadline|sla|target date)/.test(hint) && data.due && el.tagName === "INPUT") {
-          if (setField(el, data.due)) filled++;
-        } else if (/(title|vuln|vulnerability|finding|name|subject)/.test(hint) && (data.name || data.cve) && el.tagName === "INPUT") {
-          if (setField(el, data.name || data.cve)) filled++;
-        } else if (/(desc|context|detail|summary|advisory|notes|input|paste|raw)/.test(hint) && el.tagName === "TEXTAREA") {
-          if (setField(el, summaryBlock)) filled++;
-        }
+
+      // Also pre-populate the optional lookup bar so one click fetches NVD/EPSS
+      const lookupInput = document.getElementById("cve-lookup-input");
+      if (lookupInput && !lookupInput.value.trim()) {
+        lookupInput.value = data.cve;
       }
+
+      const byVar = (re) => textareas.find((el) => re.test((el.getAttribute("data-var") || "").toUpperCase()));
+
+      const cveEl = byVar(/(^|_)(CVE|CVE_ID|ZERO_DAY_CVE)$/);
+      if (cveEl && setField(cveEl, data.cve)) filled++;
+
+      const prodEl = byVar(/(PRODUCT|VERSION|SOFTWARE|VENDOR)/);
+      if (prodEl && vendorProd && setField(prodEl, vendorProd)) filled++;
+
+      const kevEl = byVar(/(CVSS|KEV|EPSS)/);
+      if (kevEl && kevMeta && setField(kevEl, kevMeta)) filled++;
+
+      // Prefer the explicit untrusted input variable; otherwise match a safe context/notes var
+      let ctxEl = untrustedName
+        ? textareas.find((el) => el.getAttribute("data-var") === untrustedName)
+        : null;
+      if (!ctxEl) {
+        ctxEl = textareas.find((el) => {
+          const name = (el.getAttribute("data-var") || "").toUpperCase();
+          return /(DETAIL|CONTEXT|DESCRIPTION|ADVISORY|RAW|METRICS|NOTES|DATA|SUMMARY)/.test(name)
+            && !/(DECISION|LEADERSHIP|SUPPORT|EXEC_ASK)/.test(name);
+        });
+      }
+      if (ctxEl && setField(ctxEl, summaryBlock)) filled++;
 
       if (!document.getElementById("vv-kev-banner")) {
         const banner = document.createElement("div");
         banner.id = "vv-kev-banner";
         banner.className = "vv-kev-banner";
+
         const meta = document.createElement("div");
         meta.className = "vv-kev-banner-meta";
         const top = document.createElement("div");

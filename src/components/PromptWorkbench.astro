@@ -515,9 +515,14 @@ const nextStep = RUNBOOK_CHAINS[slug];
     const totalRedacted = redactionMap.size;
     if (diffBtn) {
       diffBtn.hidden = totalRedacted === 0;
-      const parts = [];
-      if (counters.IP) parts.push(`${counters.IP} IP`); if (counters.EMAIL) parts.push(`${counters.EMAIL} Email`);
-      if (counters.SECRET) parts.push(`${counters.SECRET} Key`); diffBtn.textContent = `Redacted: ${parts.join(' · ')} — View Diff`;
+      const labelMap: Array<[RedactKind, string]> = [
+        ['IP', 'IP'], ['CIDR', 'CIDR'], ['MAC', 'MAC'], ['HOST', 'Host'],
+        ['ID', 'ID'], ['EMAIL', 'Email'], ['SECRET', 'Key'], ['PHONE', 'Phone'], ['ORG', 'Org'],
+      ];
+      const parts = labelMap
+        .filter(([k]) => counters[k] > 0)
+        .map(([k, lbl]) => `${counters[k]} ${lbl}`);
+      diffBtn.textContent = `Redacted: ${parts.join(' · ')} — View Diff`;
     }
   }
 
@@ -668,24 +673,56 @@ const nextStep = RUNBOOK_CHAINS[slug];
   const TOOL_URLS: Record<string, { prefill?: string; open: string; label: string }> = {
     chatgpt: { prefill: 'https://chatgpt.com/?q=', open: 'https://chatgpt.com/', label: 'ChatGPT' },
     claude: { prefill: 'https://claude.ai/new?q=', open: 'https://claude.ai/new', label: 'Claude' },
-    copilot: { open: 'https://copilot.microsoft.com/', label: 'Copilot' },
+    copilot: { prefill: 'https://copilot.microsoft.com/?q=', open: 'https://copilot.microsoft.com/', label: 'Copilot' },
     gemini: { open: 'https://gemini.google.com/app', label: 'Gemini' },
   };
+
+  function copySyncFallback(text: string): boolean {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    ta.remove();
+    return ok;
+  }
 
   root.querySelectorAll('.btn-ai').forEach((btn) => {
     btn.addEventListener('click', () => {
       const toolKey = (btn as HTMLButtonElement).dataset.tool ?? '';
       const cfg = TOOL_URLS[toolKey];
+      if (!cfg) return;
+
       const prompt = buildPrompt();
       const encoded = encodeURIComponent(prompt);
       const canPrefill = Boolean(cfg.prefill) && encoded.length <= MAX_ENCODED_URL;
-      const win = window.open(canPrefill ? `${cfg.prefill}${encoded}` : cfg.open, '_blank', 'noopener');
-      safeCopy(prompt).then((copied) => {
-        if (!win) showToast(copied ? `Popup blocked — copied! Ctrl+V in ${cfg.label}` : 'Popup blocked');
-        else showToast(canPrefill ? `✓ Sent to ${cfg.label}` : `✓ Copied — Ctrl+V in ${cfg.label}`);
-      });
+
+      // 1. Copy BEFORE opening the new tab (while this page still has focus)
+      const syncCopied = copySyncFallback(prompt);
+      if (!syncCopied) {
+        safeCopy(prompt).catch(() => {});
+      }
+
+      // 2. Open target tab synchronously so popup blockers don't intercept it
+      const targetUrl = canPrefill ? `${cfg.prefill}${encoded}` : cfg.open;
+      const win = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+
+      // 3. Honest toast feedback
+      if (!win) {
+        showToast(syncCopied ? `Popup blocked — copied! Ctrl+V in ${cfg.label}` : 'Popup blocked');
+      } else if (canPrefill) {
+        showToast(`✓ Opened ${cfg.label} (copied — Ctrl+V if empty)`);
+      } else {
+        showToast(`✓ Copied — Ctrl+V in ${cfg.label}`);
+      }
     });
   });
+  
 
   document.getElementById('btn-restore')?.addEventListener('click', () => {
     const outEl = document.getElementById('restore-output') as HTMLPreElement;
@@ -1048,13 +1085,19 @@ const nextStep = RUNBOOK_CHAINS[slug];
   reviewApplyBtn?.addEventListener('click', () => {
     if (!reviewFieldsEl) return;
     const checks = Array.from(reviewFieldsEl.querySelectorAll('input[type="checkbox"]')) as HTMLInputElement[];
+    const touched = new Set<HTMLTextAreaElement>();
     let applied = 0;
+    let appliedCve = '';
 
     for (const cb of checks) {
       if (!cb.checked) continue;
       const idx = Number(cb.dataset.extractIdx ?? -1);
       const field = pendingExtracted[idx];
       if (!field) continue;
+
+      if (field.key === 'cve_id' || field.key === 'bm_cve') {
+        appliedCve = field.value.trim().toUpperCase();
+      }
 
       let targetEl = field.targetVar
         ? (root.querySelector('textarea[data-var="' + field.targetVar + '"]') as HTMLTextAreaElement | null)
@@ -1065,13 +1108,23 @@ const nextStep = RUNBOOK_CHAINS[slug];
       }
 
       if (targetEl) {
-        if (targetEl.value.trim() && !targetEl.value.includes(field.value.slice(0, 40))) {
-          targetEl.value = targetEl.value.trim() + '\n\n' + field.value;
-        } else {
-          targetEl.value = field.value;
-        }
+        // Always replace cleanly so two CVEs never merge
+        targetEl.value = field.value;
+        touched.add(targetEl);
         applied++;
       }
+    }
+
+    // Clear stale fields that reference a DIFFERENT CVE (e.g., leftover KEV Asset Context)
+    if (appliedCve) {
+      for (const el of inputs) {
+        if (touched.has(el)) continue;
+        const foundCves = (el.value.match(/\bCVE-\d{4}-\d{4,7}\b/gi) || []).map((c) => c.toUpperCase());
+        if (foundCves.length > 0 && !foundCves.includes(appliedCve)) {
+          el.value = '';
+        }
+      }
+      try { sessionStorage.removeItem('vv_kev_prefill'); } catch {}
     }
 
     if (reviewCard) reviewCard.hidden = true;
