@@ -1753,6 +1753,12 @@ function shortFormat(fmt: string): string {
     margin-top: 0;
     padding-top: 0.45rem;
   }
+  .vv-kev-desc--expanded {
+    margin: 0.45rem 0 0.25rem;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: #cbd5e1;
+  }
 </style>
 
 <script is:inline data-vv-kev-loader>
@@ -1807,14 +1813,14 @@ function shortFormat(fmt: string): string {
                 </div>
                 <div class="vv-kev-mid">
                   <span class="vv-kev-vuln-title">${esc(titleText)}</span>
-                  ${descText ? `<span class="vv-kev-desc">${esc(descText)}</span>` : ""}
                 </div>
                 <div class="vv-kev-right">
                   <span class="vv-kev-due">${v.due ? "Due " + esc(v.due) : ""}</span>
                   ${v.added ? `<span class="vv-kev-added">Added ${esc(v.added)}</span>` : ""}
                 </div>
                 <details class="vv-kev-details">
-                  <summary class="vv-kev-summary">Send &amp; autofill</summary>
+                  <summary class="vv-kev-summary">Details &amp; Send</summary>
+                  ${descText ? `<p class="vv-kev-desc vv-kev-desc--expanded">${esc(descText)}</p>` : ""}
                   <div class="vv-kev-actions">
                     ${chips}
                   </div>
