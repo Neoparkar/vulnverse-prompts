@@ -1155,52 +1155,6 @@ function shortFormat(fmt: string): string {
     .vv-maker-right { padding-left: 0; border-left: none; border-top: 1px solid rgba(148, 163, 184, 0.14); padding-top: 1rem; }
   }
 </style>
-
-  <div class="vv-visits-row">
-    <span id="vv-visits" class="vv-visits-pill" aria-live="polite" title="Anonymous aggregate visits — zero cookies, zero telemetry">
-      <span class="vv-visits-dot" aria-hidden="true"></span>
-      <span class="vv-visits-label">Visits</span>
-      <span class="vv-visits-divider" aria-hidden="true"></span>
-      <span id="vv-visits-count" class="vv-visits-count">—</span>
-    </span>
-  </div>
-
-<style is:global data-vv-visits-style>
-  .vv-visits-row {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 0 1.5rem 1.25rem;
-    display: flex;
-    justify-content: flex-end;
-  }
-  .vv-visits-pill {
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: #94a3b8;
-    padding: 0.22rem 0.65rem;
-    border-radius: 999px;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    background: rgba(15, 23, 42, 0.75);
-    letter-spacing: 0.01em;
-  }
-</style>
-
-<script is:inline>
-  (async () => {
-    const el = document.getElementById("vv-visits");
-    if (!el) return;
-    try {
-      const seen = sessionStorage.getItem("vv_counted");
-      const res = await fetch("/api/visits", { method: seen ? "GET" : "POST" });
-      if (!res.ok) throw new Error("Counter request failed");
-      if (!seen) sessionStorage.setItem("vv_counted", "1");
-      const data = await res.json();
-      const countEl = document.getElementById("vv-visits-count"); if (countEl) countEl.textContent = Number(data.count).toLocaleString();
-    } catch {
-      el.remove();
-    }
-  })();
-</script>
 </BaseLayout>
 <style is:global data-fav-global-fix>
   .fav-list {
@@ -1447,54 +1401,113 @@ function shortFormat(fmt: string): string {
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(2, 6, 23, 0.72)) !important;
   }
 </style>
-<style is:global data-vv-visits-polish>
-  .vv-visits-pill {
+
+<style is:global data-vv-compact-polish>
+  /* Unified table container */
+  .grid.compact {
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: rgba(15, 23, 42, 0.45);
+    overflow: hidden;
+  }
+
+  /* Flat hairline-divided rows */
+  .grid.compact .card {
+    display: grid !important;
+    grid-template-columns: 128px minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    gap: 0.9rem !important;
+    padding: 0.62rem 1rem !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--border) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    transition: background-color 0.14s ease !important;
+  }
+
+  .grid.compact .card:last-of-type {
+    border-bottom: 0 !important;
+  }
+
+  .grid.compact .card:hover {
+    background: rgba(56, 189, 248, 0.055) !important;
+    border-color: var(--border) !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  /* Align domain pill + inline star cleanly */
+  .grid.compact .card-top {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 26px !important;
+    align-items: center !important;
+    gap: 0.4rem !important;
+    margin-bottom: 0 !important;
+  }
+
+  .grid.compact .card-top-right {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 0.45rem !important;
-    padding: 0.3rem 0.72rem !important;
-    border-radius: 999px !important;
-    border: 1px solid rgba(56, 189, 248, 0.25) !important;
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.88)) !important;
-    box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.05) inset,
-      0 4px 14px rgba(2, 6, 23, 0.45) !important;
-    backdrop-filter: blur(8px) !important;
-    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif !important;
-    line-height: 1 !important;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    justify-content: flex-end !important;
+    gap: 0.25rem !important;
   }
-  .vv-visits-pill:hover {
-    border-color: rgba(56, 189, 248, 0.45) !important;
-    box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.08) inset,
-      0 0 0 3px rgba(56, 189, 248, 0.08) !important;
+
+  /* De-box the star/pin button in compact mode */
+  .grid.compact .card-top button {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    padding: 0.2rem !important;
+    opacity: 0.72;
+    transition: opacity 0.15s ease, transform 0.15s ease;
   }
-  .vv-visits-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #38bdf8;
-    box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
-    flex-shrink: 0;
+
+  .grid.compact .card-top button:hover,
+  .grid.compact .card-top button[aria-pressed="true"] {
+    opacity: 1;
+    background: rgba(251, 191, 36, 0.1) !important;
   }
-  .vv-visits-label {
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #94a3b8;
+
+  /* Crisp single-line title */
+  .grid.compact .card h2 {
+    margin: 0 !important;
+    font-size: 0.9rem !important;
+    font-weight: 600 !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .vv-visits-divider {
-    width: 1px;
-    height: 11px;
-    background: rgba(148, 163, 184, 0.24);
+
+  /* Keep footer tight and single-row */
+  .grid.compact .card-footer {
+    border-top: none !important;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+    gap: 0.6rem !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
   }
-  .vv-visits-count {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #e2e8f0;
+
+  /* Mobile layout */
+  @media (max-width: 680px) {
+    .grid.compact .card {
+      grid-template-columns: 1fr !important;
+      gap: 0.4rem !important;
+      padding: 0.75rem 0.9rem !important;
+    }
+    .grid.compact .card-top {
+      display: flex !important;
+      justify-content: space-between !important;
+    }
+    .grid.compact .card h2 {
+      white-space: normal;
+    }
+    .grid.compact .card-footer {
+      justify-content: flex-start !important;
+    }
   }
 </style>

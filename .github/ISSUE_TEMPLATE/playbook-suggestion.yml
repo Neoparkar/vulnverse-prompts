@@ -1,0 +1,33 @@
+name: Suggest or Improve a Playbook
+description: Propose a new cybersecurity playbook, case study, or scanner dialect (QQL, KQL, SPL, Tenable, InsightVM).
+title: "[Playbook] "
+labels: ["enhancement", "playbook"]
+body:
+  - type: dropdown
+    id: domain
+    attributes:
+      label: Domain
+      options:
+        - VMS (Vulnerability Management)
+        - AppSec
+        - CSPM / Cloud
+        - GRC
+        - SOC / Incident Response
+        - Executive / Reporting
+        - Case Study / Tabletop
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Playbook / Case Study Name
+      placeholder: "e.g., Qualys VMDR Exception Triage Memo"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Workflow & Prompt Details
+      description: Describe the practitioner problem, fillable variables, and any scanner/SIEM dialects to support.
+    validations:
+      required: true

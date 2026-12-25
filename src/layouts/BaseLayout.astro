@@ -579,5 +579,172 @@ const { title, description = "Operational security prompt templates with client-
     .vv-fb-choice strong { font-size: 0.86rem; }
     .vv-fb-choice small { font-size: 0.75rem; color: #94a3b8; }
   </style>
+
+<div class="vv-visits-row" data-vv-global-bar>
+  <div class="vv-meta-links">
+    <a
+      href="https://github.com/Neoparkar/vulnverse-prompts/blob/main/src/worker.js"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="vv-meta-link"
+      title="Inspect the Worker source code — stores only a single aggregate integer"
+    >Verify Zero Telemetry</a>
+    <span class="vv-meta-sep" aria-hidden="true">·</span>
+    <a
+      href="https://github.com/Neoparkar/vulnverse-prompts/issues/new?template=playbook-suggestion.yml"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="vv-meta-link"
+    >Suggest Playbook</a>
+    <span class="vv-meta-sep" aria-hidden="true">·</span>
+    <a
+      href="https://sinach.vulnverse.in"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="vv-meta-link vv-meta-sinach"
+      title="Local-first Windows API client for Qualys, Rapid7, and Tenable"
+    >SINACH Studio ↗</a>
+  </div>
+
+  <span id="vv-visits" class="vv-visits-pill" aria-live="polite" title="Anonymous aggregate visits — zero cookies, zero IPs, zero telemetry">
+    <span class="vv-visits-dot" aria-hidden="true"></span>
+    <span class="vv-visits-label">Visits</span>
+    <span class="vv-visits-divider" aria-hidden="true"></span>
+    <span id="vv-visits-count" class="vv-visits-count">—</span>
+  </span>
+</div>
+
+<style is:global data-vv-visits-global>
+  .vv-visits-row {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.75rem 1.5rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+  }
+  .vv-meta-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+  .vv-meta-link {
+    color: #94a3b8;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .vv-meta-link:hover {
+    color: #e2e8f0;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .vv-meta-sinach {
+    color: #38bdf8;
+    font-weight: 600;
+  }
+  .vv-meta-sinach:hover {
+    color: #7dd3fc;
+  }
+  .vv-meta-sep {
+    color: rgba(148, 163, 184, 0.35);
+    user-select: none;
+  }
+  .vv-visits-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.88));
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.05) inset,
+      0 4px 14px rgba(2, 6, 23, 0.45);
+    backdrop-filter: blur(8px);
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    line-height: 1;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .vv-visits-pill:hover {
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.08) inset,
+      0 0 0 3px rgba(56, 189, 248, 0.08);
+  }
+  .vv-visits-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #38bdf8;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+    flex-shrink: 0;
+    animation: vv-dot-blink 1.6s ease-in-out infinite;
+  }
+  .vv-visits-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #94a3b8;
+  }
+  .vv-visits-divider {
+    width: 1px;
+    height: 11px;
+    background: rgba(148, 163, 184, 0.24);
+  }
+  .vv-visits-count {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+  @keyframes vv-dot-blink {
+    0%, 100% {
+      opacity: 1;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.3;
+      box-shadow: 0 0 2px rgba(56, 189, 248, 0.25);
+      transform: scale(0.85);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vv-visits-dot {
+      animation: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .vv-visits-row {
+      justify-content: center;
+      text-align: center;
+    }
+  }
+</style>
+
+<script is:inline>
+  (async () => {
+    const el = document.getElementById("vv-visits");
+    const countEl = document.getElementById("vv-visits-count");
+    if (!el || !countEl) return;
+    try {
+      const seen = sessionStorage.getItem("vv_counted");
+      const res = await fetch("/api/visits", { method: seen ? "GET" : "POST" });
+      if (!res.ok) throw new Error("Counter request failed");
+      if (!seen) sessionStorage.setItem("vv_counted", "1");
+      const data = await res.json();
+      countEl.textContent = Number(data.count).toLocaleString();
+    } catch {
+      el.remove();
+    }
+  })();
+</script>
 </body>
 </html>
