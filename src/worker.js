@@ -4,7 +4,7 @@ export default {
 
 // --- Auto-cached CISA KEV feed (zero client telemetry) ---
 if (url.pathname === "/api/kev" && request.method === "GET") {
-  const CACHE_KEY = "kev_cache_v1";
+  const CACHE_KEY = "kev_cache_v2";
   const KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json";
 
   try {
@@ -38,6 +38,7 @@ if (url.pathname === "/api/kev" && request.method === "GET") {
         vendor: v.vendorProject || "",
         product: v.product || "",
         name: v.vulnerabilityName || "",
+        desc: v.shortDescription || "",
         added: v.dateAdded || "",
         due: v.dueDate || ""
       }));

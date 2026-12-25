@@ -1515,7 +1515,7 @@ function shortFormat(fmt: string): string {
 <style is:global data-vv-kev-style>
   .vv-kev-card {
     margin-bottom: 0.9rem;
-    padding: 0.85rem;
+    padding: 0.85rem 0.95rem;
     border-radius: 14px;
     border: 1px solid rgba(244, 63, 94, 0.28);
     background: linear-gradient(180deg, rgba(30, 15, 25, 0.72), rgba(15, 23, 42, 0.78));
@@ -1558,13 +1558,14 @@ function shortFormat(fmt: string): string {
   .vv-kev-list {
     display: flex;
     flex-direction: column;
-    gap: 0.42rem;
+    gap: 0.45rem;
   }
   .vv-kev-item {
-    display: flex;
-    flex-direction: column;
-    gap: 0.18rem;
-    padding: 0.48rem 0.58rem;
+    display: grid;
+    grid-template-columns: minmax(150px, 190px) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.6rem 0.75rem;
     border-radius: 10px;
     border: 1px solid rgba(148, 163, 184, 0.14);
     background: rgba(2, 6, 23, 0.42);
@@ -1575,32 +1576,65 @@ function shortFormat(fmt: string): string {
     border-color: rgba(251, 113, 133, 0.45);
     background: rgba(244, 63, 94, 0.08);
   }
-  .vv-kev-row {
+  .vv-kev-left {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.4rem;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
   }
   .vv-kev-cve {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     font-weight: 700;
     color: #f8fafc;
     white-space: nowrap;
   }
-  .vv-kev-due {
-    font-size: 0.63rem;
-    color: #fda4af;
-    white-space: nowrap;
-  }
-  .vv-kev-name {
-    font-size: 0.72rem;
+  .vv-kev-vendor {
+    font-size: 0.71rem;
     color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .vv-kev-mid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+    min-width: 0;
+  }
+  .vv-kev-vuln-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #e2e8f0;
     line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .vv-kev-desc {
+    font-size: 0.71rem;
+    color: #94a3b8;
+    line-height: 1.35;
     display: -webkit-box;
-    -webkit-line-clamp: 1;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  .vv-kev-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.15rem;
+    white-space: nowrap;
+  }
+  .vv-kev-due {
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: #fda4af;
+  }
+  .vv-kev-added {
+    font-size: 0.61rem;
+    color: #64748b;
   }
   .vv-kev-foot {
     margin-top: 0.55rem;
@@ -1609,6 +1643,20 @@ function shortFormat(fmt: string): string {
     align-items: center;
     font-size: 0.64rem;
     color: #64748b;
+  }
+  @media (max-width: 760px) {
+    .vv-kev-item {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+    .vv-kev-right {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .vv-kev-vuln-title {
+      white-space: normal;
+    }
   }
   @keyframes vv-kev-blink {
     0%, 100% { opacity: 1; transform: scale(1); }
@@ -1621,6 +1669,12 @@ function shortFormat(fmt: string): string {
 
 <script is:inline data-vv-kev-loader>
   (async () => {
+    const esc = (s) => String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
     try {
       const res = await fetch("/api/kev");
       if (!res.ok) return;
@@ -1628,7 +1682,6 @@ function shortFormat(fmt: string): string {
       const items = Array.isArray(data.items) ? data.items.slice(0, 4) : [];
       if (!items.length) return;
 
-      // Locate the existing Pinned Playbooks sidebar card and insert KEV feed above it
       const pinnedCard = Array.from(document.querySelectorAll("aside, section, div")).find(
         el => el.children.length > 0 && /PINNED PLAYBOOKS/i.test(el.firstElementChild?.textContent || "")
       );
@@ -1644,28 +1697,36 @@ function shortFormat(fmt: string): string {
         </div>
         <div class="vv-kev-list">
           ${items.map(v => {
-            const label = [v.vendor, v.product].filter(Boolean).join(" ") || v.name;
+            const vendorLabel = [v.vendor, v.product].filter(Boolean).join(" ") || "Unknown Vendor";
+            const titleText = v.name || vendorLabel;
+            const descText = v.desc || "";
             const href = "/prompts/zero-day-war-room/?cve=" + encodeURIComponent(v.cve);
             return `
-              <a class="vv-kev-item" href="${href}" title="Open ${v.cve} in Zero-Day War Room">
-                <div class="vv-kev-row">
-                  <span class="vv-kev-cve">${v.cve}</span>
-                  <span class="vv-kev-due">${v.due ? "Due " + v.due : ""}</span>
+              <a class="vv-kev-item" href="${href}" title="Open ${esc(v.cve)} in Zero-Day War Room">
+                <div class="vv-kev-left">
+                  <span class="vv-kev-cve">${esc(v.cve)}</span>
+                  <span class="vv-kev-vendor">${esc(vendorLabel)}</span>
                 </div>
-                <span class="vv-kev-name">${label}</span>
+                <div class="vv-kev-mid">
+                  <span class="vv-kev-vuln-title">${esc(titleText)}</span>
+                  ${descText ? `<span class="vv-kev-desc">${esc(descText)}</span>` : ""}
+                </div>
+                <div class="vv-kev-right">
+                  <span class="vv-kev-due">${v.due ? "Due " + esc(v.due) : ""}</span>
+                  ${v.added ? `<span class="vv-kev-added">Added ${esc(v.added)}</span>` : ""}
+                </div>
               </a>
             `;
           }).join("")}
         </div>
         <div class="vv-kev-foot">
-          <span>Cached edge feed</span>
+          <span>Auto-synced CISA KEV (6h cache)</span>
           <span>Click → War Room</span>
         </div>
       `;
 
       pinnedCard.parentNode.insertBefore(card, pinnedCard);
 
-      // Keep top ACTIVE KEV DROP banner text in sync with the newest entry
       const top = items[0];
       const banner = Array.from(document.querySelectorAll("a, div, p, span")).find(
         el => el.textContent && el.textContent.includes("ACTIVE KEV DROP") && el.children.length <= 3
@@ -1673,12 +1734,12 @@ function shortFormat(fmt: string): string {
       if (banner && top.cve) {
         const textNode = Array.from(banner.querySelectorAll("span, a, p")).pop();
         if (textNode && !textNode.textContent.includes("ACTIVE KEV DROP")) {
-          const shortName = [top.vendor, top.product].filter(Boolean).join(" ") || top.name;
+          const shortName = top.name || [top.vendor, top.product].filter(Boolean).join(" ");
           textNode.textContent = `${shortName} (${top.cve}) — CISA KEV due ${top.due || "ASAP"}`;
         }
       }
     } catch {
-      // Fail quietly so the sidebar stays clean
+      // Fail quietly so the layout stays clean
     }
   })();
 </script>
