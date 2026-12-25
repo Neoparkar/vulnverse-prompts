@@ -1709,6 +1709,50 @@ function shortFormat(fmt: string): string {
   @media (prefers-reduced-motion: reduce) {
     .vv-kev-pulse { animation: none; }
   }
+  .vv-kev-details {
+    grid-column: 1 / -1;
+    padding-top: 0.42rem;
+    margin-top: 0.08rem;
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .vv-kev-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.63rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    transition: color 0.14s ease;
+  }
+  .vv-kev-summary::-webkit-details-marker {
+    display: none;
+  }
+  .vv-kev-summary::after {
+    content: "▸";
+    font-size: 0.7rem;
+    color: #64748b;
+    transition: transform 0.15s ease, color 0.14s ease;
+  }
+  .vv-kev-details[open] .vv-kev-summary {
+    color: #e2e8f0;
+  }
+  .vv-kev-details[open] .vv-kev-summary::after {
+    transform: rotate(90deg);
+    color: #38bdf8;
+  }
+  .vv-kev-summary:hover {
+    color: #e2e8f0;
+  }
+  .vv-kev-details .vv-kev-actions {
+    border-top: none;
+    margin-top: 0;
+    padding-top: 0.45rem;
+  }
 </style>
 
 <script is:inline data-vv-kev-loader>
@@ -1769,10 +1813,12 @@ function shortFormat(fmt: string): string {
                   <span class="vv-kev-due">${v.due ? "Due " + esc(v.due) : ""}</span>
                   ${v.added ? `<span class="vv-kev-added">Added ${esc(v.added)}</span>` : ""}
                 </div>
-                <div class="vv-kev-actions">
-                  <span class="vv-kev-send-label">Send &amp; autofill:</span>
-                  ${chips}
-                </div>
+                <details class="vv-kev-details">
+                  <summary class="vv-kev-summary">Send &amp; autofill</summary>
+                  <div class="vv-kev-actions">
+                    ${chips}
+                  </div>
+                </details>
               </div>
             `;
           }).join("")}
