@@ -1865,7 +1865,14 @@ function shortFormat(fmt: string): string {
       card.className = "vv-kev-card";
       card.innerHTML = `
         <div class="vv-kev-head">
-          <span class="vv-kev-title"><span class="vv-kev-pulse" aria-hidden="true"></span>Latest Critical / KEV</span>
+          <span class="vv-kev-title"><span class="vv-kev-pulse" aria-hidden="true"></span>Latest Critical / KEV <span class="vv-kev-updated">${(() => {
+            const rawDate = data.updatedAt || (Array.isArray(items) && items[0]?.added) || "";
+            if (!rawDate) return "";
+            const d = new Date(rawDate);
+            if (isNaN(d.getTime())) return `· Updated ${esc(rawDate)}`;
+            const formatted = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+            return `· Last updated ${formatted}`;
+          })()}</span></span>
           <span class="vv-kev-badge">CISA</span>
         </div>
         <div class="vv-kev-list">
