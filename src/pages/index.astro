@@ -2003,3 +2003,58 @@ function shortFormat(fmt: string): string {
     border-color: rgba(56, 189, 248, 0.72) !important;
   }
 </style>
+
+<style is:global data-vv-kev-meta>
+  .vv-kev-meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0.5rem 0 0.45rem;
+  }
+  .vv-kev-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 0.2rem 0.52rem;
+    border-radius: 5px;
+    background: rgba(148, 163, 184, 0.14);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #e2e8f0;
+    letter-spacing: 0.025em;
+  }
+  .vv-kev-pill-crit {
+    background: rgba(244, 63, 94, 0.16);
+    border-color: rgba(244, 63, 94, 0.45);
+    color: #fda4af;
+  }
+  .vv-kev-refs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.65rem;
+    margin: 0.15rem 0 0.6rem;
+    font-size: 0.74rem;
+  }
+  .vv-kev-refs a,
+  .vv-kev-refs a:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 4px;
+    padding: 0.14rem 0.45rem;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .vv-kev-refs a:hover {
+    color: #e0f2fe;
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.5);
+    text-decoration: none;
+  }
+</style>
