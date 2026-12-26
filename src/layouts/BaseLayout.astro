@@ -923,5 +923,111 @@ const { title, description = "Operational security prompt templates with client-
     }
   })();
 </script>
+
+<style is:global data-vv-mobile-fix>
+  @media (max-width: 768px) {
+    html,
+    body {
+      overflow-x: clip;
+    }
+
+    /* Tighten outer spacing on phones */
+    main,
+    .container,
+    .page-shell,
+    .vv-shell {
+      padding-left: 0.75rem !important;
+      padding-right: 0.75rem !important;
+      max-width: 100% !important;
+    }
+
+    /* Prevent flex/grid children from forcing horizontal scroll */
+    main *,
+    .vv-kev-card *,
+    .workbench * {
+      min-width: 0;
+    }
+
+    /* KEV card: single-column rows + swipeable version table */
+    .vv-kev-card {
+      padding: 0.75rem !important;
+    }
+    .vv-kev-item {
+      grid-template-columns: 1fr !important;
+      row-gap: 0.3rem !important;
+      padding: 0.55rem 0.65rem !important;
+    }
+    .vv-kev-right {
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 0.65rem !important;
+      flex-wrap: wrap !important;
+    }
+    .vv-kev-actions {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 0.4rem !important;
+    }
+    .vv-kev-aff-wrap {
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+    .vv-kev-aff-table {
+      min-width: 460px;
+    }
+
+    /* Prompt Workbench: stack inputs & preview vertically */
+    .workbench-grid,
+    .wb-grid,
+    [data-workbench-grid] {
+      grid-template-columns: 1fr !important;
+      gap: 1rem !important;
+    }
+
+    /* Wrap Audience, Dialect, and Tab bars cleanly */
+    .dialect-bar,
+    .audience-bar,
+    .wb-tabs,
+    .tool-actions,
+    .send-actions {
+      flex-wrap: wrap !important;
+      gap: 0.4rem !important;
+    }
+
+    /* Stack the 4 Send / Copy & Open buttons cleanly */
+    .send-grid,
+    .forward-grid,
+    .action-grid {
+      grid-template-columns: 1fr !important;
+    }
+
+    /* Make top CVE lookup bar stack cleanly */
+    .cve-lookup-bar,
+    .lookup-row {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 0.5rem !important;
+    }
+
+    /* Stop iOS Safari from zooming in when tapping inputs */
+    input[type="text"],
+    input[type="search"],
+    input[type="password"],
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+
+    /* Keep live prompt preview readable without overflowing */
+    pre,
+    code,
+    .prompt-output {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+  }
+</style>
 </body>
 </html>
