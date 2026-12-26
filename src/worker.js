@@ -4,7 +4,7 @@ export default {
 
 // --- Auto-cached CISA KEV feed (zero client telemetry) ---
 if (url.pathname === "/api/kev" && request.method === "GET") {
-  const CACHE_KEY = "kev_cache_v3";
+  const CACHE_KEY = "kev_cache_v4";
   const KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json";
 
   try {
@@ -37,6 +37,9 @@ if (url.pathname === "/api/kev" && request.method === "GET") {
     const latest = await Promise.all(topFive.map(async (v) => {
       const cve = v.cveID || "";
       let affected = [];
+      let cvss = null;
+      let cwe = "";
+      let refs = [];
       if (cve) {
         try {
           const cveRes = await fetch(`https://cveawg.mitre.org/api/cve/${encodeURIComponent(cve)}`, {
@@ -44,7 +47,53 @@ if (url.pathname === "/api/kev" && request.method === "GET") {
           });
           if (cveRes.ok) {
             const cveJson = await cveRes.json();
-            const rawAffected = cveJson?.containers?.cna?.affected;
+            const cna = cveJson?.containers?.cna || {};
+            const adpList = Array.isArray(cveJson?.containers?.adp) ? cveJson.containers.adp : [];
+
+            // CVSS (prefer CNA, fallback to CISA/ADP; prefer v4.0 -> v3.1 -> v3.0)
+            const allMetrics = [
+              ...(Array.isArray(cna.metrics) ? cna.metrics : []),
+              ...adpList.flatMap((d) => (Array.isArray(d.metrics) ? d.metrics : []))
+            ];
+            for (const m of allMetrics) {
+              const obj = m.cvssV4_0 || m.cvssV3_1 || m.cvssV3_0;
+              if (obj && typeof obj.baseScore === "number") {
+                cvss = {
+                  score: obj.baseScore,
+                  severity: obj.baseSeverity || "",
+                  version: obj.version || ""
+                };
+                break;
+              }
+            }
+
+            // CWE ID (e.g., CWE-89)
+            const ptList = Array.isArray(cna.problemTypes) ? cna.problemTypes : [];
+            for (const pt of ptList) {
+              const desc = Array.isArray(pt.descriptions) ? pt.descriptions[0] : null;
+              if (desc?.cweId) {
+                cwe = String(desc.cweId);
+                break;
+              }
+            }
+
+            // Official reference links (up to 3 unique HTTPS URLs)
+            const rawRefs = Array.isArray(cna.references) ? cna.references : [];
+            const seenUrls = new Set();
+            refs = rawRefs
+              .filter((r) => typeof r?.url === "string" && r.url.startsWith("https://"))
+              .filter((r) => {
+                if (seenUrls.has(r.url)) return false;
+                seenUrls.add(r.url);
+                return true;
+              })
+              .slice(0, 3)
+              .map((r) => ({
+                url: r.url,
+                name: r.name ? String(r.name).slice(0, 60) : new URL(r.url).hostname.replace(/^www\./, "")
+              }));
+
+            const rawAffected = cna.affected;
             if (Array.isArray(rawAffected)) {
               affected = rawAffected.slice(0, 5).map((a) => ({
                 vendor: a.vendor || "",
@@ -80,7 +129,10 @@ if (url.pathname === "/api/kev" && request.method === "GET") {
         desc: v.shortDescription || "",
         added: v.dateAdded || "",
         due: v.dueDate || "",
-        affected
+        affected,
+        cvss,
+        cwe,
+        refs
       };
     }));
 
