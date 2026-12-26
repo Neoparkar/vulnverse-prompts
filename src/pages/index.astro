@@ -1899,14 +1899,14 @@ function shortFormat(fmt: string): string {
                 <details class="vv-kev-details">
                   <summary class="vv-kev-summary">Details &amp; Send</summary>
                   ${Array.isArray(v.affected) && v.affected.length ? `
-                    ${(item.cvss || item.cwe) ? `<div class="vv-kev-meta-pills">${item.cvss ? `<span class="vv-kev-pill ${item.cvss.score >= 9 ? 'vv-kev-pill-crit' : ''}">CVSS ${esc(String(item.cvss.score))}${item.cvss.severity ? ` ${esc(item.cvss.severity)}` : ''}</span>` : ''}${item.cwe ? `<span class="vv-kev-pill">${esc(item.cwe)}</span>` : ''}</div>` : ''}${(Array.isArray(item.refs) && item.refs.length) ? `<div class="vv-kev-refs">${item.refs.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.name)} ↗</a>`).join('')}</div>` : ''}
+                    ${(v.cvss || v.cwe) ? `<div class="vv-kev-meta-pills">${v.cvss ? `<span class="vv-kev-pill ${v.cvss.score >= 9 ? 'vv-kev-pill-crit' : ''}">CVSS ${esc(String(v.cvss.score))}${v.cvss.severity ? ` ${esc(v.cvss.severity)}` : ''}</span>` : ''}${v.cwe ? `<span class="vv-kev-pill">${esc(v.cwe)}</span>` : ''}</div>` : ''}${(Array.isArray(v.refs) && v.refs.length) ? `<div class="vv-kev-refs">${v.refs.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.name)} ↗</a>`).join('')}</div>` : ''}
             <div class="vv-kev-aff-wrap">
                       <table class="vv-kev-aff-table">
                         <thead>
                           <tr>
                             <th>Vendor</th>
                             <th>Product</th>
-                            <th>Default status</th>
+                            <th>Other versions</th>
                             <th>Versions</th>
                           </tr>
                         </thead>
