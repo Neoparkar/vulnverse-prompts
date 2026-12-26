@@ -1029,5 +1029,47 @@ const { title, description = "Operational security prompt templates with client-
     }
   }
 </style>
+
+<style is:global data-vv-motion>
+  /* Smooth drawer reveal for KEV details & chips */
+  .vv-kev-details[open] > *:not(summary) {
+    animation: vv-fade-slide 0.18s ease-out both;
+  }
+
+  /* Soft staggered entry when KEV rows render after fetch */
+  .vv-kev-item {
+    animation: vv-fade-slide 0.22s ease-out both;
+  }
+  .vv-kev-item:nth-child(2) { animation-delay: 0.04s; }
+  .vv-kev-item:nth-child(3) { animation-delay: 0.08s; }
+  .vv-kev-item:nth-child(4) { animation-delay: 0.12s; }
+  .vv-kev-item:nth-child(5) { animation-delay: 0.16s; }
+
+  /* Subtle tactile click on buttons & chips */
+  .vv-kev-chip:active,
+  button:active {
+    transform: scale(0.98);
+  }
+
+  @keyframes vv-fade-slide {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Always honor accessibility settings */
+  @media (prefers-reduced-motion: reduce) {
+    .vv-kev-details[open] > *:not(summary),
+    .vv-kev-item,
+    .vv-kev-pulse {
+      animation: none !important;
+    }
+  }
+</style>
 </body>
 </html>
