@@ -1071,5 +1071,221 @@ const { title, description = "Operational security prompt templates with client-
     }
   }
 </style>
+
+<!-- vv-feedback-start -->
+<button type="button" class="vv-fb-trigger" id="vvFbOpen" aria-haspopup="dialog">Feedback</button>
+
+<dialog class="vv-fb-dialog" id="vvFbDialog" aria-labelledby="vvFbTitle">
+  <form method="dialog" class="vv-fb-card" id="vvFbForm">
+    <div class="vv-fb-head">
+      <h3 id="vvFbTitle">Send Feedback</h3>
+      <button type="button" class="vv-fb-close" id="vvFbClose" aria-label="Close">×</button>
+    </div>
+    <p class="vv-fb-note">Nothing is collected automatically—only what you submit here is stored.</p>
+
+    <label class="vv-fb-label">
+      Type
+      <select name="category" id="vvFbCat">
+        <option value="general">General feedback</option>
+        <option value="playbook">Playbook / workflow idea</option>
+        <option value="bug">Bug / broken behavior</option>
+        <option value="ui">UI / mobile issue</option>
+      </select>
+    </label>
+
+    <label class="vv-fb-label">
+      Message
+      <textarea name="message" id="vvFbMsg" rows="4" required maxlength="2000" placeholder="What felt clunky, broken, or missing?"></textarea>
+    </label>
+
+    <label class="vv-fb-label">
+      Optional email / name (if you want a reply)
+      <input type="text" name="contact" id="vvFbContact" maxlength="120" placeholder="Optional" />
+    </label>
+
+    <!-- Honeypot field -->
+    <input type="text" name="website" id="vvFbHp" tabindex="-1" autocomplete="off" class="vv-fb-hp" aria-hidden="true" />
+
+    <div class="vv-fb-foot">
+      <span class="vv-fb-status" id="vvFbStatus" role="status"></span>
+      <button type="submit" class="vv-fb-submit" id="vvFbSubmit">Submit</button>
+    </div>
+  </form>
+</dialog>
+
+<style is:global>
+  .vv-fb-trigger {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 40;
+    background: #0f172a;
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 6px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.76rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .vv-fb-trigger:hover {
+    border-color: #38bdf8;
+    color: #f8fafc;
+  }
+  .vv-fb-dialog {
+    background: transparent;
+    border: none;
+    padding: 0;
+    width: min(440px, calc(100vw - 1.5rem));
+    color: #e2e8f0;
+  }
+  .vv-fb-dialog::backdrop {
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(2px);
+  }
+  .vv-fb-card {
+    background: #0f172a;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .vv-fb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .vv-fb-head h3 {
+    margin: 0;
+    font-size: 0.98rem;
+    color: #f8fafc;
+  }
+  .vv-fb-close {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .vv-fb-note {
+    margin: 0;
+    font-size: 0.74rem;
+    color: #94a3b8;
+  }
+  .vv-fb-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+  }
+  .vv-fb-label select,
+  .vv-fb-label textarea,
+  .vv-fb-label input {
+    background: #020617;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 6px;
+    color: #f1f5f9;
+    padding: 0.45rem 0.6rem;
+    font-size: 16px;
+    font-family: inherit;
+  }
+  .vv-fb-hp {
+    position: absolute;
+    left: -9999px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .vv-fb-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.2rem;
+  }
+  .vv-fb-status {
+    font-size: 0.74rem;
+    color: #94a3b8;
+  }
+  .vv-fb-submit {
+    background: #0284c7;
+    color: #f8fafc;
+    border: none;
+    border-radius: 6px;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .vv-fb-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const openBtn = document.getElementById('vvFbOpen');
+    const dialog = document.getElementById('vvFbDialog');
+    const closeBtn = document.getElementById('vvFbClose');
+    const form = document.getElementById('vvFbForm');
+    const statusEl = document.getElementById('vvFbStatus');
+    const submitBtn = document.getElementById('vvFbSubmit');
+    if (!openBtn || !dialog || !form) return;
+
+    openBtn.addEventListener('click', () => {
+      statusEl.textContent = '';
+      dialog.showModal();
+    });
+    closeBtn?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const message = document.getElementById('vvFbMsg').value.trim();
+      if (message.length < 5) {
+        statusEl.textContent = 'Please enter at least 5 characters.';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      statusEl.textContent = 'Sending...';
+
+      try {
+        const res = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            category: document.getElementById('vvFbCat').value,
+            message,
+            contact: document.getElementById('vvFbContact').value.trim(),
+            pagePath: location.pathname,
+            website: document.getElementById('vvFbHp').value
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          statusEl.textContent = data.error || 'Could not save feedback.';
+        } else {
+          form.reset();
+          statusEl.textContent = 'Thanks — feedback saved.';
+          setTimeout(() => dialog.close(), 900);
+        }
+      } catch {
+        statusEl.textContent = 'Network error. Please try again.';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  })();
+</script>
+<!-- vv-feedback-end -->
 </body>
 </html>

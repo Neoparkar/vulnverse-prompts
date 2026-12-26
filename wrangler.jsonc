@@ -1,4 +1,11 @@
 {
+  "d1_databases": [
+    {
+      "binding": "FEEDBACK_DB",
+      "database_name": "vulnverse-feedback",
+      "database_id": "f9200f28-5627-4e22-a8ec-4946e6987608"
+    }
+  ],
   "name": "vulnverse-prompts",
   "compatibility_date": "2026-12-24",
   "main": "src/worker.js",

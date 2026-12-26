@@ -3,6 +3,56 @@ export default {
     const url = new URL(request.url);
 
 // --- Auto-cached CISA KEV feed (zero client telemetry) ---
+    // Handle POST /api/feedback -> Cloudflare D1
+    if (url.pathname === "/api/feedback" && request.method === "POST") {
+      try {
+        if (!env.FEEDBACK_DB) {
+          return new Response(JSON.stringify({ error: "Feedback DB not configured" }), {
+            status: 500,
+            headers: { "Content-Type": "application/json" }
+          });
+        }
+
+        const body = await request.json();
+
+        // Silent honeypot for automated bots
+        if (body?.website) {
+          return new Response(JSON.stringify({ ok: true }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          });
+        }
+
+        const allowed = new Set(["general", "bug", "playbook", "ui"]);
+        const category = allowed.has(body?.category) ? body.category : "general";
+        const message = String(body?.message || "").trim().slice(0, 2000);
+        const pagePath = String(body?.pagePath || "").trim().slice(0, 200);
+        const contact = String(body?.contact || "").trim().slice(0, 120);
+
+        if (message.length < 5) {
+          return new Response(JSON.stringify({ error: "Please enter at least 5 characters." }), {
+            status: 400,
+            headers: { "Content-Type": "application/json" }
+          });
+        }
+
+        await env.FEEDBACK_DB.prepare(
+          "INSERT INTO feedback (category, message, page_path, contact, created_at) VALUES (?, ?, ?, ?, ?)"
+        )
+          .bind(category, message, pagePath, contact || null, new Date().toISOString())
+          .run();
+
+        return new Response(JSON.stringify({ ok: true }), {
+          status: 201,
+          headers: { "Content-Type": "application/json" }
+        });
+      } catch {
+        return new Response(JSON.stringify({ error: "Invalid request" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" }
+        });
+      }
+    }
 if (url.pathname === "/api/kev" && request.method === "GET") {
   const CACHE_KEY = "kev_cache_v4";
   const KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json";
