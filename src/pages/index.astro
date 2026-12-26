@@ -1957,3 +1957,49 @@ function shortFormat(fmt: string): string {
     } catch {}
   })();
 </script>
+
+<style is:global data-vv-ui-polish>
+  /* Desktop: give Pinned Playbooks sidebar breathing room & wrap long titles */
+  @media (min-width: 1024px) {
+    .workspace-layout,
+    .library-layout,
+    .catalog-layout {
+      grid-template-columns: 276px minmax(0, 1fr) !important;
+    }
+
+    .pinned-list a,
+    .pinned-item a,
+    .pinned-link,
+    [class*="pinned"] a {
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+      line-height: 1.3 !important;
+      display: inline-block;
+    }
+  }
+
+  /* Playbook card footer: elevate "Open →" above secondary Quick Load / Sample Output */
+  .card-actions a[href^="/prompts/"],
+  .card-footer a[href^="/prompts/"],
+  .prompt-card a.open-link,
+  .playbook-card a[href^="/prompts/"]:last-of-type {
+    color: #e0f2fe !important;
+    background: rgba(56, 189, 248, 0.14) !important;
+    border: 1px solid rgba(56, 189, 248, 0.42) !important;
+    border-radius: 6px !important;
+    padding: 0.25rem 0.65rem !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+  }
+
+  .card-actions a[href^="/prompts/"]:hover,
+  .card-footer a[href^="/prompts/"]:hover,
+  .prompt-card a.open-link:hover,
+  .playbook-card a[href^="/prompts/"]:last-of-type:hover {
+    color: #f8fafc !important;
+    background: rgba(56, 189, 248, 0.24) !important;
+    border-color: rgba(56, 189, 248, 0.72) !important;
+  }
+</style>
