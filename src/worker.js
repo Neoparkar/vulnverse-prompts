@@ -54,7 +54,7 @@ export default {
       }
     }
 if (url.pathname === "/api/kev" && request.method === "GET") {
-  const CACHE_KEY = "kev_cache_v4";
+  const CACHE_KEY = "kev_cache_v5";
   const KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json";
 
   try {
@@ -140,7 +140,13 @@ if (url.pathname === "/api/kev" && request.method === "GET") {
               .slice(0, 3)
               .map((r) => ({
                 url: r.url,
-                name: r.name ? String(r.name).slice(0, 60) : new URL(r.url).hostname.replace(/^www\./, "")
+                name: (() => {
+                  if (r.name) return String(r.name).slice(0, 60);
+                  const u = new URL(r.url);
+                  const host = u.hostname.replace(/^www\./, "");
+                  const slug = u.pathname.split("/").filter(Boolean).pop();
+                  return slug ? `${host} / ${slug.slice(0, 28)}` : host;
+                })()
               }));
 
             const rawAffected = cna.affected;
