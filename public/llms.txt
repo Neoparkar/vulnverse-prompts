@@ -1,0 +1,46 @@
+# VulnVerse Prompts
+
+> Local-first, zero-telemetry AI prompt workbench for cybersecurity practitioners and everyday productivity.
+> Inputs are redacted in the browser (emails, IPs, keys) before forwarding to ChatGPT, Claude, Gemini, or Copilot.
+
+## Key Pages
+- [Security Playbooks Hub](https://prompts.vulnverse.in/): Filterable security prompt playbooks + live CISA KEV panel.
+- [Daily Prompt Templates](https://prompts.vulnverse.in/daily): Everyday communication, summarization (8-mode), writing, and decision templates with 3 examples each.
+- [Privacy & Local-First Statement](https://prompts.vulnverse.in/privacy): How browser-side redaction and zero-telemetry design work.
+
+## Security Playbooks
+- [Cloud Agent & Scan Troubleshooting](https://prompts.vulnverse.in/prompts/agent-scan-troubleshooting): Diagnose common vulnerability scanner and Cloud Agent failures (auth, stale check-ins, cloned UUIDs, GPO blocks).
+- [BOLA & Auth Logic Test Checklist](https://prompts.vulnverse.in/prompts/bola-auth-checklist): Generate targeted authorization and Broken Object Level Authorization (BOLA) test cases from API endpoints and roles.
+- [Client Escalation & Risk Comms Pack](https://prompts.vulnverse.in/prompts/client-escalation-risk-comms): Draft calm, accountable escalation emails for overdue SLAs, missed patch windows, or stakeholder pushback.
+- [Control Mapping Helper (ISO / NIST / SOC 2)](https://prompts.vulnverse.in/prompts/control-mapping-helper): Pick your target compliance frameworks and map any security control with suggested audit evidence.
+- [CSPM Alert to Terraform / CLI Fix](https://prompts.vulnverse.in/prompts/cspm-remediation-guide): Turn Prisma Cloud, Wiz, or Defender for Cloud alerts into safe Terraform, CLI fixes, and validation commands.
+- [CVE Advisory Generator](https://prompts.vulnverse.in/prompts/cve-advisory): Pick a current zero-day / CISA KEV CVE from the dropdown or enter any CVE to draft a structured security advisory.
+- [False-Positive & Exception Memo](https://prompts.vulnverse.in/prompts/exception-justification-memo): Draft a GRC-ready risk acceptance or false-positive justification memo from preset scenarios or custom findings.
+- [IAM Policy Least-Privilege Auditor](https://prompts.vulnverse.in/prompts/iam-least-privilege-auditor): Select your cloud provider and audit a redacted IAM policy JSON for overly permissive actions.
+- [IOC Defang & Triage Brief](https://prompts.vulnverse.in/prompts/ioc-defang-triage): Safely defang and structure hashes, IPs, domains, and URLs with triage steps, containment, and SIEM pivots.
+- [K8s & Container Hardening Reviewer](https://prompts.vulnverse.in/prompts/k8s-container-hardening): Audit a Kubernetes manifest or Dockerfile for privileged settings, root execution, and supply-chain risks.
+- [SOC Log & Alert Summarizer](https://prompts.vulnverse.in/prompts/log-alert-summarizer): Pick your alert source and paste sanitized logs to extract a timeline, IOCs, ATT&CK mapping, and containment steps.
+- [MITRE ATT&CK & Hunt Hypothesis Builder](https://prompts.vulnverse.in/prompts/mitre-hunt-hypothesis): Map observed behaviors or CVEs to ATT&CK techniques, testable hunting hypotheses, and starter queries.
+- [Monthly Accomplishments & Risk Report](https://prompts.vulnverse.in/prompts/monthly-accomplishments-report): Turn raw monthly tickets, scans, and closed incidents into a crisp stakeholder update with highlights and next-month goals.
+- [Patch Tuesday Triage Digest](https://prompts.vulnverse.in/prompts/patch-tuesday-digest): Select the current Patch Tuesday month or load known zero-days to generate a prioritized P1-P4 remediation matrix.
+- [Phishing Email & Header Analyzer](https://prompts.vulnverse.in/prompts/phishing-header-analyzer): Inspect sanitized email headers and body clues to determine phishing likelihood and draft user guidance.
+- [Post-Incident RCA Writer](https://prompts.vulnverse.in/prompts/post-incident-rca): Turn rough incident notes and a timeline into a structured, blameless post-incident review with preventive actions.
+- [Prisma Cloud Alert Tuner & Noise Reducer](https://prompts.vulnverse.in/prompts/prisma-alert-tuner): Triage noisy Prisma Cloud policy alerts and design scoped alert rules or defensible suppressions without blind spots.
+- [Prisma Cloud Compute (CWPP) CVE Triage](https://prompts.vulnverse.in/prompts/prisma-cwpp-image-triage): Prioritize container image and host CVEs from Prisma Cloud Compute using runtime usage, exposure, and base-image fixes.
+- [Prisma Cloud Onboarding & Defender Troubleshooter](https://prompts.vulnverse.in/prompts/prisma-onboarding-troubleshooter): Diagnose cloud account onboarding failures, missing read permissions, ingestion delays, and unhealthy Defenders.
+- [Prisma Cloud RQL Query Builder](https://prompts.vulnverse.in/prompts/prisma-rql-query-builder): Translate plain-English cloud security questions into accurate Prisma Cloud RQL config, IAM, network, and audit queries.
+- [Plain-English to QQL / Query Translator](https://prompts.vulnverse.in/prompts/qql-query-translator): Select your target platform (Qualys QQL, Rapid7, Tenable, KQL, SPL) and common search criteria to generate accurate queries.
+- [Remediation Closure & Re-Scan Validator](https://prompts.vulnverse.in/prompts/remediation-closure-validator): Verify whether a patch or fix cleared the real root cause before closing a ticket or approving re-scan.
+- [SAST / DAST Finding Triage Helper](https://prompts.vulnverse.in/prompts/sast-dast-triage): Separate real exploitable findings from noisy scanner alerts across SonarQube, OWASP ZAP, Semgrep, or Snyk.
+- [Secure Code Fix Reviewer](https://prompts.vulnverse.in/prompts/secure-code-fix-reviewer): Analyze a vulnerable code snippet, explain the root cause, and output a hardened patch with a regression test.
+- [Security Automation Script Builder](https://prompts.vulnverse.in/prompts/security-automation-script): Generate safe PowerShell, Python, or API integration scripts with dry-run defaults, retries, and env-var auth.
+- [Security Business Case & ROI Brief](https://prompts.vulnverse.in/prompts/security-business-case): Frame a new security tool, automation initiative, or headcount request in terms of risk reduction, time saved, and ROI.
+- [Security Data Normalizer](https://prompts.vulnverse.in/prompts/security-data-normalizer): Map messy CSV/JSON exports from Qualys, Tenable, Rapid7, or CSPM tools into one unified schema.
+- [Security Policy & Standard Drafter](https://prompts.vulnverse.in/prompts/security-policy-drafter): Generate a clean, practical security policy or standard (VM, patching, access control, AI acceptable use).
+- [Shift Handover & SOP / Runbook Generator](https://prompts.vulnverse.in/prompts/shift-handover-runbook): Turn raw end-of-shift notes or ad-hoc steps into a crisp handover brief or repeatable operational SOP.
+- [SIEM Detection Rule Builder](https://prompts.vulnverse.in/prompts/siem-detection-rule-builder): Translate an attack pattern, CVE exploit, or log event into KQL, SPL, or Sigma logic with tuning guidance.
+- [SLA Breach & Backlog Prioritizer](https://prompts.vulnverse.in/prompts/sla-breach-prioritizer): Group overdue vulnerability backlogs into actionable remediation waves based on exploitability, exposure, and owner team.
+- [STRIDE Threat Model Builder](https://prompts.vulnverse.in/prompts/stride-threat-model): Turn an architecture description or API overview into a structured STRIDE threat matrix with mitigations.
+- [Technical-to-Exec Risk Translator](https://prompts.vulnverse.in/prompts/technical-to-exec-translator): Turn raw vulnerability counts, SLA breaches, and open criticals into a crisp leadership-ready risk briefing.
+- [Vendor Security Questionnaire Helper](https://prompts.vulnverse.in/prompts/vendor-questionnaire-helper): Draft accurate, concise answers for customer or vendor security questionnaires (SIG, CAIQ, custom RFPs).
+- [Zero-Day War Room & Rapid Response](https://prompts.vulnverse.in/prompts/zero-day-war-room): Turn a breaking zero-day or active CISA KEV alert into a complete 0-72h war-room pack: exec brief, hunt queries, containment, RACI, and comms.

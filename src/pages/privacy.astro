@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Privacy & Local-First Statement · VulnVerse Prompts">
+  <main style="max-width:780px;margin:0 auto;padding:2rem 1.1rem 4rem;color:#e2e8f0;line-height:1.65;">
+    <p style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;color:#34d399;margin:0 0 0.4rem;">
+      LOCAL-FIRST · ZERO TELEMETRY
+    </p>
+    <h1 style="margin:0 0 0.75rem;color:#f8fafc;">Privacy &amp; Data Handling</h1>
+    <p style="color:#94a3b8;margin-top:0;">
+      VulnVerse Prompts is built so security engineers and everyday users can prepare structured prompts without sending sensitive inputs to our servers.
+    </p>
+
+    <h2 style="font-size:1.05rem;color:#f8fafc;margin-top:1.6rem;">What happens to your inputs</h2>
+    <ul style="color:#cbd5e1;padding-left:1.2rem;">
+      <li><strong>Browser-side processing:</strong> Prompt assembly, variable substitution, and regex redaction (emails, IPs, API keys, phone numbers) run locally in your browser.</li>
+      <li><strong>Local storage only:</strong> Pinned playbooks and preferences are stored only in your browser's <code>localStorage</code>.</li>
+      <li><strong>No prompt logging:</strong> We do not collect, store, or transmit prompt text to any analytics service or database.</li>
+    </ul>
+
+    <h2 style="font-size:1.05rem;color:#f8fafc;margin-top:1.6rem;">External handoff &amp; feedback</h2>
+    <ul style="color:#cbd5e1;padding-left:1.2rem;">
+      <li><strong>AI model links:</strong> Clicking ChatGPT, Claude, Gemini, or Copilot opens that third-party service in a new tab using your own account and their privacy terms.</li>
+      <li><strong>Feedback widget:</strong> Optional messages submitted through the floating Feedback button are stored in Cloudflare D1 solely to improve the site. Do not include secrets or client data in feedback.</li>
+    </ul>
+
+    <p style="margin-top:2rem;">
+      <a href="/" style="color:#38bdf8;text-decoration:none;font-weight:600;">&larr; Back to Playbooks</a>
+    </p>
+  </main>
+</BaseLayout>

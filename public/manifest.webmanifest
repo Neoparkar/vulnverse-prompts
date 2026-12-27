@@ -1,0 +1,9 @@
+{
+  "name": "VulnVerse Prompts",
+  "short_name": "VV Prompts",
+  "description": "Local-first, zero-telemetry AI playbooks for security teams and daily productivity.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#0b1220"
+}
