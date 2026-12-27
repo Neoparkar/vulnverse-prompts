@@ -981,55 +981,303 @@ function shortFormat(fmt: string): string {
     .vv-usage-grid { grid-template-columns: 1fr; }
   }
 </style>
-  <section class="vv-maker-wrap" aria-label="About the developer">
-    <div class="vv-maker-card">
-      <div class="vv-maker-left">
-        <div class="vv-maker-avatar" aria-hidden="true">NC</div>
-        <div class="vv-maker-id">
-          <div class="vv-maker-eyebrow">Built by a Practitioner · Independent Project</div>
-          <h2 class="vv-maker-name">Naveen Chakravarty</h2>
-          <p class="vv-maker-bio">
-            Principal Engineer in Vulnerability Management based in Bengaluru. I build local-first,
-            zero-telemetry tools drawn from real Patch Tuesday cycles, zero-day war rooms, and
-            scanner workflows—so security teams spend less time formatting prompts and more time fixing risk.
-          </p>
-          <div class="vv-maker-badges">
-            <span>CCAIO (BCAA UK)</span>
-            <span>Cisco Ethical Hacker</span>
-            <span>Qualys · Rapid7 · Tenable</span>
-            <span>BSc Computer Science</span>
-          </div>
+  <!-- data-vv-author-card -->
+<section class="vv-author-card" aria-label="About the creator">
+  <div class="vv-author-top-glow" aria-hidden="true"></div>
+
+  <div class="vv-author-grid">
+    <!-- Left: Identity & narrative -->
+    <div class="vv-author-main">
+      <div class="vv-author-header">
+        <div class="vv-author-avatar" aria-hidden="true">
+          <span>NC</span>
+          <i class="vv-author-dot" title="Active maintainer"></i>
+        </div>
+        <div>
+          <p class="vv-author-eyebrow">BUILT BY A PRACTITIONER &middot; BENGALURU</p>
+          <h2 class="vv-author-name">Naveen Chakravarty</h2>
+          <p class="vv-author-role">Principal Engineer &middot; Vulnerability Management</p>
         </div>
       </div>
 
-      <div class="vv-maker-right">
-        <div class="vv-maker-subhead">Also in the Ecosystem</div>
-        <a href="https://sinach.vulnverse.in" target="_blank" rel="noopener noreferrer" class="vv-eco-link">
-          <strong>SINACH Studio ↗</strong>
-          <small>Local-first Windows API client (Tauri / Rust)</small>
-        </a>
-                <div class="vv-eco-link is-soon" aria-disabled="true">
-          <div class="vv-eco-row">
-            <strong>VulnVerse</strong>
-            <span class="vv-eco-badge">Coming Soon</span>
-          </div>
-          <small>Cybersecurity education &amp; guides</small>
-        </div>
-                <div class="vv-eco-link is-soon" aria-disabled="true">
-          <div class="vv-eco-row">
-            <strong>VulnFusion</strong>
-            <span class="vv-eco-badge">Coming Soon</span>
-          </div>
-          <small>Cross-scanner asset correlation</small>
-        </div>
-        <div class="vv-maker-social">
-          <a href="https://github.com/Neoparkar" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-          <a href="https://www.linkedin.com/in/naveen-chakravarty/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-          <a href="mailto:feedback@vulnverse.in">Email</a>
-        </div>
+      <p class="vv-author-bio">
+        I build <strong>local-first, zero-telemetry tools</strong> shaped by real Patch Tuesday cycles,
+        zero-day war rooms, and enterprise scanner workflows&mdash;so security teams spend less time
+        formatting prompts and more time reducing risk.
+      </p>
+
+      <div class="vv-author-pills">
+        <span class="vv-pill">CCAIO (BCAA UK)</span>
+        <span class="vv-pill">Cisco Ethical Hacker</span>
+        <span class="vv-pill">Qualys &middot; Rapid7 &middot; Tenable</span>
+        <span class="vv-pill">BSc Computer Science</span>
       </div>
     </div>
-  </section>
+
+    <!-- Right: Scannable proof strip & ecosystem links -->
+    <div class="vv-author-side">
+      <div class="vv-proof-grid">
+        <div class="vv-proof-item">
+          <span class="vv-proof-val">35+</span>
+          <span class="vv-proof-lbl">Playbooks</span>
+        </div>
+        <div class="vv-proof-item">
+          <span class="vv-proof-val">19</span>
+          <span class="vv-proof-lbl">Daily Tools</span>
+        </div>
+        <div class="vv-proof-item">
+          <span class="vv-proof-val">0</span>
+          <span class="vv-proof-lbl">Telemetry</span>
+        </div>
+        <div class="vv-proof-item">
+          <span class="vv-proof-val">100%</span>
+          <span class="vv-proof-lbl">Local Redact</span>
+        </div>
+      </div>
+
+      <div class="vv-author-links">
+        <a href="https://github.com/Neoparkar" target="_blank" rel="noopener noreferrer" class="vv-author-link">
+          GitHub &nearr;
+        </a>
+        <a href="https://sinach.vulnverse.in" target="_blank" rel="noopener noreferrer" class="vv-author-link">
+          SINACH Studio &nearr;
+        </a>
+        <a href="/privacy" class="vv-author-link">
+          Privacy Model &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global data-vv-author-style>
+  .vv-author-card {
+    position: relative;
+    overflow: hidden;
+    max-width: 1040px;
+    margin: 2.5rem auto 1.5rem;
+    padding: 1.75rem;
+    border-radius: 16px;
+    background: var(--vv-surface, #0b1220);
+    border: 1px solid var(--vv-border, #1e293b);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 18px 40px -24px rgba(0, 0, 0, 0.65);
+    color: var(--vv-text, #e2e8f0);
+  }
+
+  .vv-author-top-glow {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--vv-accent, #38bdf8) 65%, transparent) 50%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  .vv-author-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 1.75rem;
+    align-items: center;
+  }
+
+  .vv-author-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .vv-author-avatar {
+    position: relative;
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+    color: var(--vv-text, #f8fafc);
+    background: linear-gradient(145deg, var(--vv-surface-2, #0f172a), var(--vv-bg, #020617));
+    border: 1px solid color-mix(in srgb, var(--vv-accent, #38bdf8) 45%, var(--vv-border, #1e293b));
+    box-shadow: 0 0 24px -8px color-mix(in srgb, var(--vv-accent, #38bdf8) 55%, transparent);
+  }
+
+  .vv-author-dot {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: #10b981;
+    border: 2px solid var(--vv-surface, #0b1220);
+  }
+
+  .vv-author-eyebrow {
+    margin: 0 0 0.2rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--vv-accent, #38bdf8);
+  }
+
+  .vv-author-name {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--vv-text, #f8fafc);
+    line-height: 1.2;
+  }
+
+  .vv-author-role {
+    margin: 0.15rem 0 0;
+    font-size: 0.86rem;
+    color: var(--vv-muted, #94a3b8);
+  }
+
+  .vv-author-bio {
+    margin: 0 0 1.1rem;
+    font-size: 0.92rem;
+    line-height: 1.62;
+    color: var(--vv-muted, #94a3b8);
+    max-width: 60ch;
+  }
+
+  .vv-author-bio strong {
+    color: var(--vv-text, #f1f5f9);
+    font-weight: 600;
+  }
+
+  .vv-author-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .vv-pill {
+    padding: 0.28rem 0.68rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--vv-text, #cbd5e1);
+    background: var(--vv-surface-2, #0f172a);
+    border: 1px solid var(--vv-border, #1e293b);
+  }
+
+  .vv-author-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .vv-proof-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+  }
+
+  .vv-proof-item {
+    padding: 0.75rem 0.85rem;
+    border-radius: 12px;
+    background: var(--vv-surface-2, #0f172a);
+    border: 1px solid var(--vv-border, #1e293b);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .vv-proof-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--vv-text, #f8fafc);
+    letter-spacing: -0.02em;
+  }
+
+  .vv-proof-lbl {
+    font-size: 0.7rem;
+    color: var(--vv-muted, #94a3b8);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .vv-author-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .vv-author-link {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 0.48rem 0.75rem;
+    border-radius: 10px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--vv-text, #e2e8f0);
+    background: var(--vv-surface-2, #0f172a);
+    border: 1px solid var(--vv-border, #1e293b);
+    transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+
+  .vv-author-link:hover {
+    border-color: var(--vv-accent, #38bdf8);
+    color: var(--vv-accent, #38bdf8);
+    transform: translateY(-1px);
+  }
+
+  /* Daylight theme polish */
+  html[data-theme='daylight'] .vv-author-card {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 10px 30px -18px rgba(15, 23, 42, 0.14) !important;
+  }
+  html[data-theme='daylight'] .vv-author-avatar {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+  html[data-theme='daylight'] .vv-author-name,
+  html[data-theme='daylight'] .vv-author-bio strong,
+  html[data-theme='daylight'] .vv-proof-val {
+    color: #0f172a !important;
+  }
+  html[data-theme='daylight'] .vv-author-eyebrow {
+    color: #0284c7 !important;
+  }
+  html[data-theme='daylight'] .vv-pill,
+  html[data-theme='daylight'] .vv-proof-item,
+  html[data-theme='daylight'] .vv-author-link {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+  }
+  html[data-theme='daylight'] .vv-author-link:hover {
+    background: #e0f2fe !important;
+    border-color: #0284c7 !important;
+    color: #0369a1 !important;
+  }
+
+  @media (max-width: 780px) {
+    .vv-author-grid {
+      grid-template-columns: 1fr;
+    }
+    .vv-author-card {
+      padding: 1.35rem;
+    }
+  }
+</style>
+<!-- /data-vv-author-card -->
 
 <style is:global data-vv-maker-style>
   .vv-maker-wrap {
