@@ -363,50 +363,72 @@ ${v.notes || '[Paste raw updates]'}
         id: 'smart-rewrite-translate',
         cat: 'Communication',
         title: 'Natural Rewriter & Translator',
-        desc: 'Rewrite or translate while keeping natural tone, intent, and cultural context intact.',
+        desc: 'Translate or rewrite intent (not word-for-word) with script choice, formality control, and back-translation check.',
         fields: [
           { key: 'text', label: 'Original text', type: 'textarea', placeholder: 'Paste text to rewrite or translate...' },
-          { key: 'target', label: 'Target language / style', type: 'select', options: ['Natural US English', 'Polite Corporate English', 'Simple Plain English', 'Hindi (natural conversational)', 'Telugu (natural conversational)', 'Direct / Concise English'] }
+          { key: 'target', label: 'Target language / style', type: 'select', options: ['Natural US English', 'Polite Corporate English', 'Simple Plain English', 'Telugu (natural conversational)', 'Hindi (natural conversational)', 'Direct / Concise English'] },
+          { key: 'relationship', label: 'Who is this for?', type: 'select', options: ['Polite Professional (Colleague / Client)', 'Respectful / Senior / Elder', 'Friendly / Casual', 'Direct & Firm'] }
         ],
         fine: [
+          { key: 'script', label: 'Script (for Indian languages)', type: 'select', options: ['Mixed (everyday native + English work terms)', 'Native script (తెలుగు / हिन्दी)', 'Romanized (English letters / chat style)'] },
           { key: 'keepTerms', label: 'Terms to keep unchanged (optional)', type: 'text', placeholder: 'e.g. product names, CVE IDs, acronyms' }
         ],
         examples: [
           {
-            label: 'Direct US tone',
+            label: 'Telugu work ping',
+            data: {
+              text: 'Kindly do the needful and revert back at the earliest convenience regarding the pending approval.',
+              target: 'Telugu (natural conversational)',
+              relationship: 'Polite Professional (Colleague / Client)',
+              script: 'Mixed (everyday native + English work terms)',
+              keepTerms: 'approval'
+            }
+          },
+          {
+            label: 'Hindi chat (Hinglish)',
+            data: {
+              text: 'Thanks for flagging this early. I will review the document tonight and share feedback by tomorrow morning.',
+              target: 'Hindi (natural conversational)',
+              relationship: 'Friendly / Casual',
+              script: 'Romanized (English letters / chat style)',
+              keepTerms: ''
+            }
+          },
+          {
+            label: 'Fix stiff English',
             data: {
               text: 'Kindly do the needful and revert back at the earliest convenience regarding the pending approval.',
               target: 'Natural US English',
-              keepTerms: ''
-            }
-          },
-          {
-            label: 'Hindi conversational',
-            data: {
-              text: 'Thanks for flagging this early. I’ll review the document tonight and share feedback by tomorrow morning.',
-              target: 'Hindi (natural conversational)',
-              keepTerms: ''
-            }
-          },
-          {
-            label: 'Simplify jargon',
-            data: {
-              text: 'We need to deprecate the legacy synchronous endpoint to mitigate cascading latency anomalies during peak ingestion windows.',
-              target: 'Simple Plain English',
+              relationship: 'Polite Professional (Colleague / Client)',
+              script: 'Native script (తెలుగు / हिन्दी)',
               keepTerms: ''
             }
           }
         ],
-        build: (v) => `Rewrite or translate the text below into **${v.target || 'Natural English'}**.
+        build: (v) => {
+          const target = v.target || 'Natural US English';
+          const isIndic = /Telugu|Hindi/i.test(target);
+          return `Rewrite or translate the **intent** (never word-for-word) of the text below into **${target}**.
+
+Audience / Formality: ${v.relationship || 'Polite Professional (Colleague / Client)'}${isIndic ? `\nScript preference: ${v.script || 'Mixed (everyday native + English work terms)'}` : ''}
 
 Rules:
-- Preserve exact meaning and emotional tone; avoid stiff word-for-word phrasing.
+- Strip stiff or outdated clichés (e.g., "do the needful", "revert back", "kindly", "at the earliest convenience") and replace with natural everyday phrasing.
 - Keep these terms unchanged if present: ${v.keepTerms || 'proper nouns, numbers, and technical IDs'}.
-- Provide 1 primary version + 1 slightly warmer/shorter alternative.
+- Preserve meaning and tone without sounding robotic or overly formal.
+
+Output format:
+1. **Natural / Standard** — ready to send
+2. **Shorter (Chat-ready)** — crisp Slack / Teams / WhatsApp version
+3. **Polite / Softer** — slightly warmer tone
+${isIndic
+  ? '- Under each option, add a 1-line **English back-translation** so the sender can verify the exact tone.'
+  : '- End with a 1-line **What changed** note explaining which stiff phrases were fixed.'}
 
 <text>
 ${v.text || '[Paste text]'}
-</text>`
+</text>`;
+        }
       },
       {
         id: 'admin-dispute',
