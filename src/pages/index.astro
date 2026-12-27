@@ -990,7 +990,7 @@ function shortFormat(fmt: string): string {
     <div class="vv-author-main">
       <div class="vv-author-header">
         <div class="vv-author-avatar" aria-hidden="true">
-          <span>NC</span>
+          <img src="/naveen.png" alt="Naveen Chakravarty" class="vv-author-photo" />
           <i class="vv-author-dot" title="Active maintainer"></i>
         </div>
         <div>
@@ -1110,6 +1110,14 @@ function shortFormat(fmt: string): string {
     box-shadow: 0 0 24px -8px color-mix(in srgb, var(--vv-accent, #38bdf8) 55%, transparent);
   }
 
+    .vv-author-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: inherit;
+    display: block;
+  }
   .vv-author-dot {
     position: absolute;
     right: -3px;
