@@ -110,11 +110,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <script is:inline>
   (() => {
     const SUMMARY_LENSES = {
-      'Crisp (TL;DR)': `Deliver 3–5 ultra-tight bullets (~60–100 words total). Zero intro fluff, zero repetition. Ideal for Slack/Teams.`,
-      'Executive (BLUF)': `Use Bottom Line Up Front structure:\n1. **Bottom Line** (1–2 sentences)\n2. **Business Impact**\n3. **Key Risks / Blockers**\n4. **Decisions / Asks Needed**`,
+      'Crisp (Quick Summary)': `Deliver 3–5 ultra-tight bullets (~60–100 words total). Zero intro fluff, zero repetition. Ideal for Slack/Teams.`,
+      'Executive (Answer First)': `Use Bottom Line Up Front structure:\n1. **Bottom Line** (1–2 sentences)\n2. **Business Impact**\n3. **Key Risks / Blockers**\n4. **Decisions / Asks Needed**`,
       'Action & Decision Focused': `Strip commentary. Output only:\n1. **Confirmed Decisions**\n2. **Action Items** (Task | Owner | Due — use [Unassigned]/[TBD] if missing)\n3. **Open Questions**`,
       'Technical / Practitioner': `Preserve exact versions, configs, root causes, commands, trade-offs, and edge cases. Strip marketing language and generic background.`,
-      'Plain-English / ELI5': `Translate jargon into everyday language. Include one crisp analogy, what actually matters to a non-specialist, and 3 key takeaways.`,
+      'Plain-English (Simple)': `Translate jargon into everyday language. Include one crisp analogy, what actually matters to a non-specialist, and 3 key takeaways.`,
       'Skeptical / Red-Flag Review': `Separate claims from evidence:\n1. **What the author claims**\n2. **Missing proof or weak assumptions**\n3. **Contradictions or red flags**\n4. **Questions to verify before acting**`,
       'Study / Revision Notes': `Turn this into crisp revision notes:\n1. **Core Concepts & Definitions**\n2. **How the pieces connect** (max 5 bullets)\n3. **Common misconception**\n4. **3 self-check Q&A pairs**`,
       'Thread / Chronology': `Reconstruct the sequence clearly:\n1. **What started this**\n2. **Key turning points / changes**\n3. **Where it stands right now**\n4. **Next pending step**`
@@ -148,7 +148,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             label: 'Executive brief',
             data: {
               content: 'Q4 migration finished 82% of production workloads. Two legacy billing services slipped 3 weeks due to missing API docs and database lock timeouts. Cloud spend is currently 11% under budget, but dual-running legacy hosts costs $4,200/week. Need VP approval to freeze non-critical features for 10 days.',
-              mode: 'Executive (BLUF)',
+              mode: 'Executive (Answer First)',
               length: 'Ultra-short',
               focus: 'Decision needed and weekly cost'
             }
@@ -164,8 +164,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           }
         ],
         build: (v) => {
-          const lens = v.mode || 'Crisp (TL;DR)';
-          const instructions = SUMMARY_LENSES[lens] || SUMMARY_LENSES['Crisp (TL;DR)'];
+          const lens = v.mode || 'Crisp (Quick Summary)';
+          const instructions = SUMMARY_LENSES[lens] || SUMMARY_LENSES['Crisp (Quick Summary)'];
           return `Summarize the source text below using the **${lens}** lens.
 
 Lens instructions:
@@ -515,7 +515,7 @@ ${v.notes || '[Paste meeting notes]'}
       {
         id: 'tldr-risks',
         cat: 'Meetings',
-        title: 'Long Thread → TL;DR & Risks',
+        title: 'Long Thread → Summary & Risks',
         desc: 'Digest a long email chain or doc into what you need to do, by when, and what could break.',
         fields: [
           { key: 'content', label: 'Thread or document', type: 'textarea', placeholder: 'Paste the email chain or doc excerpt...' },
@@ -554,7 +554,7 @@ ${v.notes || '[Paste meeting notes]'}
 
 Answer these first:
 1. **What I need to do & by when**
-2. **TL;DR** (2–3 sentences max)
+2. **Quick Summary** (2–3 sentences max)
 3. **Key Risks / Red Flags**
 4. **Missing Details to Verify**
 
