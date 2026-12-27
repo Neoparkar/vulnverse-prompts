@@ -189,6 +189,60 @@ const { title, description = "Operational security prompt templates with client-
       border-color: #cbd5e1 !important;
     }
 
+        /* Daylight ID contrast fix */
+    /* 1. Force all text inside left template list & pinned list cards to dark slate */
+    html[data-theme='daylight'] #vvDailyList button *,
+    html[data-theme='daylight'] #vvDailyPinnedList button * {
+      color: #0f172a !important;
+    }
+    html[data-theme='daylight'] #vvDailyList button strong,
+    html[data-theme='daylight'] #vvDailyList button b,
+    html[data-theme='daylight'] #vvDailyPinnedList button strong {
+      color: #0f172a !important;
+    }
+    html[data-theme='daylight'] #vvDailyList button span:first-child,
+    html[data-theme='daylight'] #vvDailyPinnedList button span:first-child {
+      color: #0369a1 !important;
+    }
+    html[data-theme='daylight'] #vvDailyList button.is-active,
+    html[data-theme='daylight'] #vvDailyList button.active,
+    html[data-theme='daylight'] #vvDailyList button[aria-current='true'] {
+      background-color: #e0f2fe !important;
+      border-color: #0284c7 !important;
+    }
+
+    /* 2. Lighten the "Try example:" bar and "Fine-tune options" bar */
+    html[data-theme='daylight'] #vvExamplesBar,
+    html[data-theme='daylight'] #vvFineTuneWrap,
+    html[data-theme='daylight'] #vvFineTuneWrap > summary,
+    html[data-theme='daylight'] #vvFineTuneWrap details,
+    html[data-theme='daylight'] #vvFineTuneWrap summary {
+      background-color: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    html[data-theme='daylight'] #vvExamplesBar span,
+    html[data-theme='daylight'] #vvFineTuneWrap summary {
+      color: #334155 !important;
+    }
+
+    /* 3. High-contrast category badge ("Summarize") */
+    html[data-theme='daylight'] #vvWbCat {
+      background-color: #e0f2fe !important;
+      border-color: #7dd3fc !important;
+      color: #0369a1 !important;
+    }
+
+    /* 4. Ensure brand title & hero accent stay crisp */
+    html[data-theme='daylight'] main h1,
+    html[data-theme='daylight'] main h2 {
+      color: #0f172a !important;
+    }
+    html[data-theme='daylight'] main h1 span {
+      color: #059669 !important;
+    }
+    /* /Daylight ID contrast fix */
+
     .vv-theme-dock {
       position: fixed;
       left: 14px;
