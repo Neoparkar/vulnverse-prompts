@@ -45,6 +45,124 @@ const { title, description = "Operational security prompt templates with client-
       }
     }
   </script>
+  <!-- data-vv-theme-head -->
+  <script is:inline>
+    (function () {
+      try {
+        var t = localStorage.getItem('vv_theme') || 'midnight';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <style is:global>
+    :root,
+    [data-theme='midnight'] {
+      --vv-bg: #020617;
+      --vv-surface: #0b1220;
+      --vv-surface-2: #0f172a;
+      --vv-border: #1e293b;
+      --vv-text: #e2e8f0;
+      --vv-muted: #94a3b8;
+      --vv-accent: #38bdf8;
+    }
+    [data-theme='emerald'] {
+      --vv-bg: #040d0a;
+      --vv-surface: #0a1913;
+      --vv-surface-2: #0f241c;
+      --vv-border: #16382b;
+      --vv-text: #ecfdf5;
+      --vv-muted: #86b3a1;
+      --vv-accent: #34d399;
+    }
+    [data-theme='graphite'] {
+      --vv-bg: #0f0f11;
+      --vv-surface: #18181b;
+      --vv-surface-2: #222226;
+      --vv-border: #2f2f35;
+      --vv-text: #f4f4f5;
+      --vv-muted: #a1a1aa;
+      --vv-accent: #f59e0b;
+    }
+    [data-theme='daylight'] {
+      --vv-bg: #f8fafc;
+      --vv-surface: #ffffff;
+      --vv-surface-2: #f1f5f9;
+      --vv-border: #cbd5e1;
+      --vv-text: #0f172a;
+      --vv-muted: #475569;
+      --vv-accent: #0284c7;
+    }
+
+    html[data-theme='emerald'] body,
+    html[data-theme='graphite'] body,
+    html[data-theme='daylight'] body {
+      background-color: var(--vv-bg) !important;
+      color: var(--vv-text) !important;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    html[data-theme='emerald'] main,
+    html[data-theme='graphite'] main,
+    html[data-theme='daylight'] main {
+      color: var(--vv-text);
+    }
+
+    html[data-theme='daylight'] h1,
+    html[data-theme='daylight'] h2,
+    html[data-theme='daylight'] h3,
+    html[data-theme='daylight'] h4 {
+      color: #0f172a !important;
+    }
+
+    html[data-theme='daylight'] input,
+    html[data-theme='daylight'] textarea,
+    html[data-theme='daylight'] select,
+    html[data-theme='daylight'] pre {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+
+    .vv-theme-dock {
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      z-index: 9990;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 999px;
+      background: var(--vv-surface, #0b1220);
+      border: 1px solid var(--vv-border, #1e293b);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+    .vv-theme-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .vv-theme-btn:hover {
+      transform: scale(1.12);
+    }
+    .vv-theme-btn.is-active {
+      border-color: var(--vv-accent, #38bdf8);
+      transform: scale(1.1);
+    }
+    .vv-theme-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--vv-muted, #94a3b8);
+      padding: 0 4px 0 2px;
+      user-select: none;
+    }
+  </style>
+  <!-- /data-vv-theme-head -->
 </head>
   <body>
     <div class="bg-grid" aria-hidden="true"></div>
@@ -1315,5 +1433,33 @@ const { title, description = "Operational security prompt templates with client-
   })();
 </script>
 <!-- vv-feedback-end -->
+  <!-- data-vv-theme-ui -->
+  <div class="vv-theme-dock" role="group" aria-label="Color theme">
+    <span class="vv-theme-label">Theme</span>
+    <button type="button" class="vv-theme-btn" data-vv-theme="midnight" title="Midnight (Default)" style="background:linear-gradient(135deg,#020617 50%,#38bdf8 50%);"></button>
+    <button type="button" class="vv-theme-btn" data-vv-theme="emerald" title="Emerald Ops" style="background:linear-gradient(135deg,#040d0a 50%,#34d399 50%);"></button>
+    <button type="button" class="vv-theme-btn" data-vv-theme="graphite" title="Graphite" style="background:linear-gradient(135deg,#18181b 50%,#f59e0b 50%);"></button>
+    <button type="button" class="vv-theme-btn" data-vv-theme="daylight" title="Daylight (Light)" style="background:linear-gradient(135deg,#f8fafc 50%,#0284c7 50%);border-color:#cbd5e1;"></button>
+  </div>
+  <script is:inline>
+    (function () {
+      var btns = document.querySelectorAll('[data-vv-theme]');
+      function apply(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        try { localStorage.setItem('vv_theme', theme); } catch (e) {}
+        btns.forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-vv-theme') === theme);
+        });
+      }
+      var current = document.documentElement.getAttribute('data-theme') || 'midnight';
+      apply(current);
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          apply(b.getAttribute('data-vv-theme'));
+        });
+      });
+    })();
+  </script>
+  <!-- /data-vv-theme-ui -->
 </body>
 </html>
