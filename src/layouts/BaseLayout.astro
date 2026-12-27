@@ -114,11 +114,77 @@ const { title, description = "Operational security prompt templates with client-
       color: #0f172a !important;
     }
 
+    /* Daylight full-surface overrides */
+    html[data-theme='daylight'] header,
+    html[data-theme='daylight'] nav,
+    html[data-theme='daylight'] footer {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    html[data-theme='daylight'] header a,
+    html[data-theme='daylight'] header span,
+    html[data-theme='daylight'] nav a {
+      color: #0f172a !important;
+    }
+
+    /* Flip hardcoded dark cards, panels & chips in /daily and playbooks */
+    html[data-theme='daylight'] [style*='#0b1220'],
+    html[data-theme='daylight'] [style*='#0f172a'],
+    html[data-theme='daylight'] [style*='#020617'],
+    html[data-theme='daylight'] .vv-daily-card,
+    html[data-theme='daylight'] .vv-daily-wb,
+    html[data-theme='daylight'] .vv-daily-cat,
+    html[data-theme='daylight'] .vv-daily-pinned,
+    html[data-theme='daylight'] .vv-examples-bar,
+    html[data-theme='daylight'] .vv-finetune,
+    html[data-theme='daylight'] .vv-card,
+    html[data-theme='daylight'] .vv-panel,
+    html[data-theme='daylight'] aside,
+    html[data-theme='daylight'] section,
+    html[data-theme='daylight'] article {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    /* Keep buttons and pills readable in Daylight */
+    html[data-theme='daylight'] button:not(.vv-theme-btn) {
+      background-color: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    html[data-theme='daylight'] button.is-active:not(.vv-theme-btn),
+    html[data-theme='daylight'] button.active:not(.vv-theme-btn),
+    html[data-theme='daylight'] button[aria-pressed='true']:not(.vv-theme-btn),
+    html[data-theme='daylight'] .vv-daily-card.is-active,
+    html[data-theme='daylight'] .vv-daily-card.active {
+      background-color: #e0f2fe !important;
+      border-color: #0284c7 !important;
+      color: #0c4a6e !important;
+    }
+
+    /* Ensure nested text inside active/inactive cards stays crisp */
+    html[data-theme='daylight'] .vv-daily-card *,
+    html[data-theme='daylight'] .vv-daily-wb *,
+    html[data-theme='daylight'] main p,
+    html[data-theme='daylight'] main label,
+    html[data-theme='daylight'] main li {
+      color: #0f172a !important;
+    }
+
+    html[data-theme='daylight'] main .vv-muted,
+    html[data-theme='daylight'] main small {
+      color: #475569 !important;
+    }
+
     html[data-theme='daylight'] input,
     html[data-theme='daylight'] textarea,
     html[data-theme='daylight'] select,
     html[data-theme='daylight'] pre {
-      background-color: #ffffff !important;
+      background-color: #f8fafc !important;
       color: #0f172a !important;
       border-color: #cbd5e1 !important;
     }
