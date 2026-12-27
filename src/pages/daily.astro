@@ -5,6 +5,42 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <BaseLayout title="Daily Prompt Templates · VulnVerse Prompts">
   <main class="vv-daily">
     <header class="vv-daily-hero">
+  <!-- data-vv-daily-back -->
+  <div style="margin:0 0 1rem;display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+    <a href="/" class="vv-back-home">&larr; Security Playbooks</a>
+    <a href="/privacy" class="vv-back-home" style="opacity:0.8;">Privacy</a>
+  </div>
+  <style is:global>
+    .vv-back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--vv-text, #e2e8f0);
+      background: var(--vv-surface-2, #0f172a);
+      border: 1px solid var(--vv-border, #1e293b);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .vv-back-home:hover {
+      border-color: var(--vv-accent, #38bdf8);
+      color: var(--vv-accent, #38bdf8);
+    }
+    html[data-theme='daylight'] .vv-back-home {
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    html[data-theme='daylight'] .vv-back-home:hover {
+      background: #e0f2fe !important;
+      border-color: #0284c7 !important;
+      color: #0369a1 !important;
+    }
+  </style>
+<!-- /data-vv-daily-back -->
       <div class="vv-daily-eyebrow">EVERYDAY AI PLAYBOOKS · LOCAL-FIRST</div>
       <h1>Daily templates with <span>zero fluff</span>.</h1>
       <p>Pick a scenario, fill 2–3 quick fields (or try one of 3 examples), mask sensitive emails or IDs locally in your browser, and forward straight to ChatGPT, Claude, Gemini, or Copilot.</p>
