@@ -40,6 +40,64 @@ function shortFormat(fmt: string): string {
 <section class="hero">
     <div class="hero-copy">
       <span class="eyebrow">Operational Security AI Playbooks</span>
+  <!-- data-vv-changelog-pill -->
+<div class="vv-news-row">
+  <a href="/changelog" class="vv-news-pill">
+    <span class="vv-news-dot" aria-hidden="true"></span>
+    <span class="vv-news-text">Dec 2026 &middot; 4-theme switcher &amp; upgraded translator</span>
+    <span class="vv-news-arrow" aria-hidden="true">&rarr;</span>
+  </a>
+</div>
+<style is:global>
+  .vv-news-row {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 1rem;
+  }
+  .vv-news-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.78rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--vv-text, #e2e8f0);
+    background: var(--vv-surface, #0b1220);
+    border: 1px solid var(--vv-border, #1e293b);
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .vv-news-pill:hover {
+    border-color: var(--vv-accent, #38bdf8);
+    color: var(--vv-accent, #38bdf8);
+  }
+  .vv-news-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--vv-accent, #38bdf8);
+    flex-shrink: 0;
+  }
+  .vv-news-arrow {
+    color: var(--vv-muted, #94a3b8);
+    transition: transform 0.15s ease;
+  }
+  .vv-news-pill:hover .vv-news-arrow {
+    transform: translateX(2px);
+    color: var(--vv-accent, #38bdf8);
+  }
+  html[data-theme='daylight'] .vv-news-pill {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+  }
+  html[data-theme='daylight'] .vv-news-pill:hover {
+    border-color: #0284c7 !important;
+    color: #0369a1 !important;
+  }
+</style>
+<!-- /data-vv-changelog-pill -->
       <h1>Battle-tested prompts for <span class="gradient-text">modern security teams</span>.</h1>
       <p class="subtitle">
         Fill variables from presets, scrub sensitive IPs &amp; keys locally, wrap untrusted payloads, and forward directly to Copilot, ChatGPT, Claude, or Gemini.
