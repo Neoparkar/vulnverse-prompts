@@ -43,58 +43,74 @@ function shortFormat(fmt: string): string {
   <!-- data-vv-changelog-pill -->
 <div class="vv-news-row">
   <a href="/changelog" class="vv-news-pill">
-    <span class="vv-news-dot" aria-hidden="true"></span>
-    <span class="vv-news-text">Dec 2026 &middot; 4-theme switcher &amp; upgraded translator</span>
+    <span class="vv-news-badge">NEW</span>
+    <span class="vv-news-text">4-theme switcher, upgraded translator &amp; roadmap</span>
     <span class="vv-news-arrow" aria-hidden="true">&rarr;</span>
   </a>
 </div>
 <style is:global>
   .vv-news-row {
     display: flex;
-    justify-content: center;
-    margin: 0 0 1rem;
+    justify-content: flex-start;
+    margin: 0.5rem 0 0.85rem;
   }
   .vv-news-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.3rem 0.78rem;
+    gap: 0.6rem;
+    padding: 0.28rem 0.78rem 0.28rem 0.3rem;
     border-radius: 999px;
-    font-size: 0.74rem;
-    font-weight: 600;
+    font-size: 0.78rem;
+    font-weight: 500;
     text-decoration: none;
-    color: var(--vv-text, #e2e8f0);
-    background: var(--vv-surface, #0b1220);
-    border: 1px solid var(--vv-border, #1e293b);
-    transition: border-color 0.15s ease, color 0.15s ease;
+    color: var(--vv-text, #f1f5f9);
+    background: color-mix(in srgb, var(--vv-accent, #38bdf8) 10%, var(--vv-surface, #0b1220));
+    border: 1px solid color-mix(in srgb, var(--vv-accent, #38bdf8) 38%, var(--vv-border, #1e293b));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
   }
   .vv-news-pill:hover {
     border-color: var(--vv-accent, #38bdf8);
-    color: var(--vv-accent, #38bdf8);
+    background: color-mix(in srgb, var(--vv-accent, #38bdf8) 16%, var(--vv-surface, #0b1220));
+    transform: translateY(-1px);
   }
-  .vv-news-dot {
-    width: 6px;
-    height: 6px;
+  .vv-news-badge {
+    padding: 0.18rem 0.5rem;
     border-radius: 999px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #020617;
     background: var(--vv-accent, #38bdf8);
-    flex-shrink: 0;
+    line-height: 1;
+  }
+  .vv-news-text {
+    letter-spacing: -0.01em;
   }
   .vv-news-arrow {
-    color: var(--vv-muted, #94a3b8);
-    transition: transform 0.15s ease;
+    color: var(--vv-accent, #38bdf8);
+    font-weight: 700;
+    transition: transform 0.16s ease;
   }
   .vv-news-pill:hover .vv-news-arrow {
-    transform: translateX(2px);
-    color: var(--vv-accent, #38bdf8);
+    transform: translateX(3px);
   }
   html[data-theme='daylight'] .vv-news-pill {
-    background: #ffffff !important;
-    border-color: #cbd5e1 !important;
+    background: #f0f9ff !important;
+    border-color: #7dd3fc !important;
     color: #0f172a !important;
   }
   html[data-theme='daylight'] .vv-news-pill:hover {
+    background: #e0f2fe !important;
     border-color: #0284c7 !important;
-    color: #0369a1 !important;
+  }
+  html[data-theme='daylight'] .vv-news-badge {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+  }
+  html[data-theme='daylight'] .vv-news-arrow {
+    color: #0284c7 !important;
   }
 </style>
 <!-- /data-vv-changelog-pill -->
